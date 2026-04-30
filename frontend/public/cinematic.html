@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaCine - Cinematic Web</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --c-bg: #0a0a0a;
+      --c-red: #E8001E;
+      --c-white: #ffffff;
+      --font-body: 'Be Vietnam Pro', sans-serif;
+      --font-logo: 'Rajdhani', sans-serif;
+    }
+
+    /* Reset & Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none !important; /* Hide default cursor */
+    }
+    
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* === CUSTOM CURSOR === */
+    .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      background: var(--c-red);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+    }
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(232, 0, 30, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, transform 0.1s;
+    }
+    body.hovering .cursor-dot { transform: translate(-50%, -50%) scale(1.5); }
+    body.hovering .cursor-ring { width: 50px; height: 50px; border-color: var(--c-red); }
+
+    /* === FIXED NAVBAR === */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background: rgba(10, 10, 10, 0.98);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 40px; }
+    .logo {
+      font-family: var(--font-logo);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-decoration: none;
+      position: relative;
+    }
+    .logo-red { color: var(--c-red); }
+    .logo-white { color: var(--c-white); }
+    .logo::after {
+      content: "";
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c-red), transparent);
+    }
+
+    .nav-links {
+      display: flex; gap: 24px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: #999;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.3s, background 0.3s;
+    }
+    .nav-links a:hover {
+      color: var(--c-white);
+      background: rgba(255,255,255,0.03);
+      border-radius: 4px;
+    }
+    .nav-links a.active {
+      color: var(--c-white);
+    }
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 2px;
+      background: var(--c-red);
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .search-bar {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 6px 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .search-bar input {
+      background: none; border: none; color: white;
+      font-family: var(--font-body); outline: none;
+      margin-left: 8px; width: 140px; font-size: 13px;
+    }
+    .btn-login {
+      background: var(--c-red);
+      color: white; border: none;
+      padding: 8px 20px; border-radius: 4px;
+      font-family: var(--font-body); font-weight: 700; font-size: 14px;
+      position: relative; overflow: hidden;
+    }
+    .btn-login::before {
+      content: ""; position: absolute;
+      top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s ease;
+    }
+    .btn-login:hover::before { left: 150%; }
+
+    /* === HERO SECTION === */
+    .hero {
+      position: relative;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 80px;
+    }
+
+    /* Background Layers */
+    .hero-bg-mesh {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(135deg, #110022 0%, #0a0a0a 40%, #2a0005 100%);
+    }
+    .hero-bg-grid {
+      position: absolute; inset: -50%; z-index: 2;
+      background-image: linear-gradient(rgba(232,0,30,0.1) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(232,0,30,0.1) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.04;
+      animation: gridDrift 20s linear infinite;
+    }
+    @keyframes gridDrift { 0% { transform: translate(0,0); } 100% { transform: translate(80px, 80px); } }
+    
+    .hero-spotlight-1 {
+      position: absolute; top: -10%; left: 20%;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(232,0,30,0.15) 0%, transparent 70%);
+      z-index: 3; animation: spotMove 12s ease-in-out infinite alternate;
+    }
+    .hero-spotlight-2 {
+      position: absolute; bottom: 10%; right: 10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(100,0,150,0.15) 0%, transparent 70%);
+      z-index: 3; animation: spotMove 15s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes spotMove { 0% { transform: translate(0,0); } 100% { transform: translate(100px, 50px); } }
+
+    .hero-posters {
+      position: absolute; top: 0; right: 0;
+      width: 65%; height: 100%; z-index: 4;
+      display: flex; align-items: center; justify-content: flex-end; gap: 20px;
+      padding-right: 50px; opacity: 0.8;
+    }
+    .silhouette {
+      width: 120px; background: #1a0005;
+      border: 1px solid rgba(232,0,30,0.2);
+      border-radius: 8px;
+      animation: charFloat 6s ease-in-out infinite;
+    }
+    .sil-1 { height: 300px; animation-delay: 0s; }
+    .sil-2 { height: 450px; animation-delay: 1s; }
+    .sil-3 { height: 380px; animation-delay: 2s; }
+    .sil-4 { height: 280px; animation-delay: 3s; }
+    @keyframes charFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+    .hero-overlay {
+      position: absolute; inset: 0; z-index: 5;
+      background: linear-gradient(90deg, #0a0a0a 30%, transparent 100%),
+                  linear-gradient(0deg, #0a0a0a 10%, transparent 40%);
+    }
+
+    .hero-jp-text {
+      position: absolute; right: 40px; top: 20%; z-index: 6;
+      writing-mode: vertical-rl;
+      color: white; opacity: 0.05; font-size: 60px; font-weight: 900;
+      letter-spacing: 20px;
+    }
+
+    #particle-canvas {
+      position: absolute; inset: 0; z-index: 7; pointer-events: none;
+    }
+
+    /* Noise & Scanline */
+    .film-noise {
+      position: absolute; inset: 0; z-index: 99; pointer-events: none; opacity: 0.03;
+      background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    }
+    .scanlines {
+      position: absolute; inset: 0; z-index: 98; pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.2) 3px, rgba(0,0,0,0.2) 4px);
+    }
+
+    /* Hero Content */
+    .hero-content {
+      position: relative; z-index: 10;
+      max-width: 580px; padding-left: 56px;
+      animation: heroIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes heroIn { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--c-red); border-radius: 20px;
+      padding: 4px 12px; font-size: 12px; font-weight: 700; color: white;
+      margin-bottom: 20px;
+    }
+    .badge-dot {
+      width: 8px; height: 8px; background: var(--c-red); border-radius: 50%;
+      position: relative; animation: dotBlink 2s infinite;
+    }
+    .badge-dot::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%;
+      border: 1px solid var(--c-red); animation: badgePulse 2s infinite;
+    }
+    @keyframes dotBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes badgePulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(2.5); opacity: 0; } }
+
+    .hero-title { font-size: 46px; font-weight: 900; line-height: 1.2; margin-bottom: 10px; text-transform: uppercase;}
+    .text-red { color: var(--c-red); }
+    .hero-subtitle { color: #888; font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+    
+    .meta-row { display: flex; gap: 12px; margin-bottom: 24px; align-items: center; }
+    .meta-pill { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .pill-red { background: var(--c-red); }
+    .star { color: #ffd700; font-weight: 900; }
+
+    .hero-desc { color: #aaa; line-height: 1.6; font-size: 15px; margin-bottom: 30px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .hero-actions { display: flex; gap: 16px; }
+    .btn-play {
+      background: var(--c-red); color: white; border: none; padding: 12px 30px; border-radius: 4px;
+      font-family: var(--font-body); font-weight: 800; font-size: 16px; position: relative; overflow: hidden;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-play::before {
+      content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transition: left 0.5s ease;
+    }
+    .btn-play:hover::before { left: 150%; }
+
+    .btn-info {
+      background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.2);
+      padding: 12px 30px; border-radius: 4px; font-family: var(--font-body); font-weight: 700; font-size: 16px;
+      backdrop-filter: blur(5px); transition: background 0.3s; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-info:hover { background: rgba(255,255,255,0.15); }
+
+    .hero-indicator { position: absolute; bottom: 30px; left: 56px; display: flex; gap: 8px; z-index: 10; align-items: center;}
+    .ind-dot { width: 8px; height: 8px; background: rgba(255,255,255,0.3); border-radius: 4px; transition: 0.3s; }
+    .ind-dot.active { width: 24px; background: var(--c-red); }
+    .progress-bar-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: rgba(255,255,255,0.1); z-index: 10;}
+    .progress-bar { height: 100%; background: var(--c-red); animation: progress 8s linear infinite; }
+    @keyframes progress { 0% { width: 0; } 100% { width: 100%; } }
+
+    /* === MOVIE CARD ROWS === */
+    .movie-section { padding: 40px 56px; position: relative; z-index: 20; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .section-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 12px; }
+    .section-title::before { content: ""; display: block; width: 4px; height: 24px; background: var(--c-red); }
+    .view-all { color: #888; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s; }
+    .view-all:hover { color: white; }
+
+    .card-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; }
+    .card-row::-webkit-scrollbar { display: none; }
+
+    .movie-card {
+      width: 160px; flex-shrink: 0; border-radius: 8px; overflow: hidden;
+      position: relative; transition: all 0.3s ease; opacity: 0; transform: translateY(20px);
+    }
+    .movie-card.in-view { animation: cardIn 0.5s forwards; }
+    @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+
+    /* Staggering delays generated via JS */
+    
+    .card-poster { height: 230px; background: #111; position: relative; overflow: hidden; }
+    /* Mock poster gradient */
+    .card-poster::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(45deg, #1a0a0a, #0a0a1a);
+    }
+    
+    .card-badge-new { position: absolute; top: 8px; left: 8px; background: var(--c-red); color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 2; }
+    
+    .card-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: 3;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .play-circle {
+      width: 48px; height: 48px; border: 2px solid white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transform: scale(0); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+    .play-circle::before { content: "▶"; color: white; font-size: 18px; margin-left: 4px; }
+    .play-circle::after {
+      content: ""; position: absolute; inset: -10px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,0,30,0.4) 0%, transparent 70%); z-index: -1;
+    }
+
+    .movie-card:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 10px 20px rgba(0,0,0,0.8), 0 0 15px rgba(232,0,30,0.2); }
+    .movie-card:hover .card-overlay { opacity: 1; }
+    .movie-card:hover .play-circle { transform: scale(1); }
+
+    .card-info { background: #111; padding: 12px; }
+    .card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .card-meta { font-size: 10px; color: #888; display: flex; justify-content: space-between; align-items: center;}
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Noise & Scanlines -->
+  <div class="film-noise"></div>
+  <div class="scanlines"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="#" class="logo"><span class="logo-red">NOVA</span><span class="logo-white">CINE</span></a>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Trang chủ</a></li>
+        <li><a href="#">Phim Mới</a></li>
+        <li><a href="#">Phim Bộ</a></li>
+        <li><a href="#">Phim Lẻ</a></li>
+        <li><a href="#">Hành Động</a></li>
+        <li><a href="#">Tình Cảm</a></li>
+        <li><a href="#">Anime</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Tìm kiếm phim..." />
+      </div>
+      <button class="btn-login interactive">Đăng Nhập</button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg-mesh"></div>
+    <div class="hero-bg-grid"></div>
+    <div class="hero-spotlight-1"></div>
+    <div class="hero-spotlight-2"></div>
+    
+    <div class="hero-posters">
+      <div class="silhouette sil-1"></div>
+      <div class="silhouette sil-2" style="background: #220000;"></div>
+      <div class="silhouette sil-3" style="background: #000011;"></div>
+      <div class="silhouette sil-4" style="background: #1a1a1a;"></div>
+    </div>
+    
+    <div class="hero-overlay"></div>
+    <div class="hero-jp-text">ノヴァシネマ</div>
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="hero-content">
+      <div class="badge">
+        <div class="badge-dot"></div> Đang chiếu • Anime mới
+      </div>
+      <h1 class="hero-title">Chào mừng đến với<br/>lớp học đề cao thực lực<br/><span class="text-red">(Phần 4)</span></h1>
+      <div class="hero-subtitle">Classroom of the Elite (Season 4) (2026)</div>
+      
+      <div class="meta-row">
+        <span class="star">★ 9.1</span>
+        <span class="meta-pill pill-red">● Mới nhất</span>
+        <span class="meta-pill">2026</span>
+        <span class="meta-pill">Anime</span>
+        <span class="meta-pill">24 tập</span>
+      </div>
+
+      <p class="hero-desc">
+        Học viện Đào tạo Nâng cao Tokyo tiếp tục là chiến trường khốc liệt. Ayanokoji Kiyotaka đối mặt với những thử thách mới từ năm ba và các thế lực ngầm. Kế hoạch ẩn giấu dần được hé lộ.
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn-play interactive"><span>▶</span> Phát ngay</button>
+        <button class="btn-info interactive"><span>ⓘ</span> Thông tin khác</button>
+      </div>
+    </div>
+
+    <div class="hero-indicator">
+      <div class="ind-dot active"></div>
+      <div class="ind-dot"></div>
+      <div class="ind-dot"></div>
+      <div class="ind-dot"></div>
+    </div>
+    
+    <div class="progress-bar-container"><div class="progress-bar"></div></div>
+  </section>
+
+  <!-- Movie Rows -->
+  <section class="movie-section">
+    <div class="section-header">
+      <h2 class="section-title">Mới Cập Nhật Trên NovaCine</h2>
+      <a href="#" class="view-all interactive">Xem tất cả &rarr;</a>
+    </div>
+    <div class="card-row" id="row-1">
+      <!-- Generated via JS -->
+    </div>
+  </section>
+
+  <section class="movie-section">
+    <div class="section-header">
+      <h2 class="section-title">Anime Đề Xuất</h2>
+      <a href="#" class="view-all interactive">Xem tất cả &rarr;</a>
+    </div>
+    <div class="card-row" id="row-2">
+      <!-- Generated via JS -->
+    </div>
+  </section>
+
+  <script>
+    /* === CUSTOM CURSOR === */
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+    });
+
+    // Lerp for ring
+    function renderCursor() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
+      requestAnimationFrame(renderCursor);
+    }
+    renderCursor();
+
+    // Hover effect
+    const interactives = document.querySelectorAll('a, button, .interactive');
+    interactives.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    /* === CANVAS PARTICLES === */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * -0.5 - 0.1;
+        this.color = Math.random() > 0.8 ? 'rgba(232, 0, 30, 0.6)' : 'rgba(255, 255, 255, 0.3)';
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.y < 0) this.y = canvas.height;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.x > canvas.width) this.x = 0;
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    /* === GENERATE MOVIE CARDS === */
+    const mockTitles1 = ["Mai (2024)", "Đào, Phở và Piano", "Lật Mặt 7", "Godzilla x Kong", "Dune: Part Two", "Exhuma", "Kung Fu Panda 4"];
+    const mockTitles2 = ["Solo Leveling", "Demon Slayer S4", "Jujutsu Kaisen", "One Piece", "Bleach: TYBW", "Spy x Family", "Frieren"];
+
+    function createCards(containerId, titles) {
+      const container = document.getElementById(containerId);
+      titles.forEach((title, i) => {
+        const isNew = i < 3;
+        const score = (Math.random() * 2 + 7).toFixed(1);
+        const html = `
+          <div class="movie-card interactive in-view" style="animation-delay: ${i * 0.05}s">
+            <div class="card-poster">
+              ${isNew ? '<div class="card-badge-new">Mới</div>' : ''}
+              <div class="card-overlay">
+                <div class="play-circle"></div>
+              </div>
+            </div>
+            <div class="card-info">
+              <div class="card-title">${title}</div>
+              <div class="card-meta">
+                <span>2024 · HD</span>
+                <span style="color: gold">★ ${score}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        container.innerHTML += html;
+      });
+    }
+
+    createCards('row-1', mockTitles1);
+    createCards('row-2', mockTitles2);
+    
+    // Add hover listener for newly created cards
+    document.querySelectorAll('.movie-card').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+  </script>
+</body>
+</html>

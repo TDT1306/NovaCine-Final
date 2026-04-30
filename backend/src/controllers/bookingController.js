@@ -1,0 +1,101 @@
+const Booking = require('../models/Booking');
+const Ticket = require('../models/Ticket');
+const Showtime = require('../models/Showtime');
+const Seat = require('../models/Seat');
+const { getChannel } = require('../config/rabbitmq');
+const emailService = require('../services/emailService');
+const crypto = require('crypto');
+
+// @desc    Tạo đơn hàng đặt vé mới
+// @route   POST /api/bookings
+// @access  Private
+exports.createBooking = async (req, res, next) => {
+    try {
+        const { showtimeId, seatIds } = req.body;
+        const userId = req.user.id; // Lấy từ auth middleware
+
+        // 1. Kiểm tra suất chiếu có tồn tại không
+        const showtime = await Showtime.findById(showtimeId);
+        if (!showtime) {
+            return res.status(404).json({ success: false, message: 'Suất chiếu không tồn tại' });
+        }
+
+        // 2. Tính tổng tiền và kiểm tra ghế
+        let totalAmount = 0;
+        const selectedSeats = await Seat.find({ _id: { $in: seatIds } });
+        
+        selectedSeats.forEach(seat => {
+            totalAmount += showtime.basePrice * seat.priceFactor;
+        });
+
+        // 3. Tạo Đơn hàng trạng thái PENDING
+        const booking = await Booking.create({
+            userId,
+            showtimeId,
+            totalAmount,
+            status: 'PENDING'
+        });
+
+        // 4. Tạo Vé tạm thời
+        const ticketPromises = seatIds.map(async (seatId) => {
+            const qrCode = crypto.randomBytes(16).toString('hex');
+            return Ticket.create({
+                bookingId: booking._id,
+                seatId,
+                qrCode,
+                finalPrice: showtime.basePrice // Đơn giản hóa cho ví dụ
+            });
+        });
+        await Promise.all(ticketPromises);
+
+        // 5. Gửi vào RabbitMQ để đếm ngược 10 phút hủy đơn nếu không thanh toán
+        const channel = getChannel();
+        if (channel) {
+            channel.sendToQueue('order_hold_queue', Buffer.from(booking._id.toString()));
+            console.log(`📡 Sent booking ${booking._id} to RabbitMQ hold queue`);
+        }
+
+        res.status(201).json({ 
+            success: true, 
+            message: 'Đơn hàng đã được tạo. Vui lòng thanh toán trong 10 phút.',
+            data: booking 
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Xác nhận thanh toán thành công (Giả lập)
+// @route   POST /api/bookings/:id/pay
+// @access  Private
+exports.payBooking = async (req, res, next) => {
+    try {
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) {
+            return res.status(404).json({ success: false, message: 'Đơn hàng không tồn tại' });
+        }
+
+        if (booking.status !== 'PENDING') {
+            return res.status(400).json({ success: false, message: 'Đơn hàng không thể thanh toán' });
+        }
+
+        booking.status = 'PAID';
+        await booking.save();
+
+        const { email, movieTitle, cinemaName, showtime, seats } = req.body;
+
+        // Tự động gửi email vé (Chạy ngầm)
+        emailService.sendTicketEmail(email || 'user@example.com', {
+            movieTitle: movieTitle || 'NovaCine Movie',
+            cinemaName: cinemaName || 'NovaCine Cinema',
+            showtime: showtime || 'N/A',
+            seats: seats || [],
+            totalAmount: booking.totalAmount,
+            bookingId: booking._id
+        });
+
+        res.status(200).json({ success: true, message: 'Thanh toán thành công!', data: booking });
+    } catch (error) {
+        next(error);
+    }
+};
