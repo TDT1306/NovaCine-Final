@@ -9,6 +9,7 @@ const { initSocket } = require('./src/config/socket');
 const { connectRabbitMQ } = require('./src/config/rabbitmq');
 const { startOrderConsumer } = require('./src/services/orderConsumer');
 const errorHandler = require('./src/middleware/errorHandler');
+const visitorLogger = require('./src/middleware/visitorLogger');
 
 // ─── Initialize App ──────────────────────────────────────────────────────────
 const app = express();
@@ -31,6 +32,11 @@ initSocket(server);
 app.use(cors());
 app.use(express.json());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+// Ghi lại IP tất cả người truy cập (public + private)
+app.use(visitorLogger);
+
+// Health check — Render.com dùng để kiểm tra server còn sống
+app.get('/health', (req, res) => res.json({ status: 'ok', uptime: Math.floor(process.uptime()) + 's', timestamp: new Date().toISOString() }));
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
@@ -49,6 +55,20 @@ app.use('/api/movies', require('./src/routes/movieRoutes'));
 app.use('/api/showtimes', require('./src/routes/showtimeRoutes'));
 app.use('/api/bookings', require('./src/routes/bookingRoutes'));
 app.use('/api/cinemas', require('./src/routes/cinemaRoutes'));
+
+// Stats: Admin xem danh sách IP người truy cập
+const AccessLog = require('./models/AccessLog');
+app.get('/api/admin/visitors', async (req, res) => {
+  try {
+    const total = await AccessLog.countDocuments();
+    const today = await AccessLog.countDocuments({ timestamp: { $gte: new Date(new Date().setHours(0,0,0,0)) } });
+    const recent = await AccessLog.find({ isBot: false }).sort({ timestamp: -1 }).limit(50).select('ip isMobile path timestamp userAgent');
+    const uniqueIPs = await AccessLog.distinct('ip');
+    res.json({ total, today, uniqueVisitors: uniqueIPs.length, recent });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
 
 // 404 handler
 app.use((req, res) => {

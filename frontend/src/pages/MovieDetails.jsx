@@ -7,7 +7,6 @@ import CommentSection from '../components/CommentSection';
 import apiClient from '../api/apiClient';
 import MovieCard from '../components/MovieCard';
 import VideoPlayer from '../components/VideoPlayer';
-import VideoPlayer from '../components/VideoPlayer';
 import { Helmet } from 'react-helmet-async';
 import AISummaryCard from '../features/ai/AISummaryCard';
 import MatchScoreIndicator from '../features/ai/MatchScoreIndicator';

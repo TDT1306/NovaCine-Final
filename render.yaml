@@ -1,0 +1,23 @@
+services:
+  # ─── Backend Node.js ─────────────────────────────────────────────────────────
+  - type: web
+    name: novacine-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false   # Điền trên Render dashboard
+      - key: JWT_SECRET
+        sync: false   # Điền trên Render dashboard
+      - key: CORS_ORIGIN
+        value: https://novacine.vercel.app
+    autoDeploy: true
+    plan: free
+    region: singapore  # Gần Việt Nam nhất

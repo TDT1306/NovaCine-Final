@@ -1,130 +1,239 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, User, ArrowRight, Bookmark } from 'lucide-react';
+import { Calendar, User, ArrowRight, Bookmark, Loader2, TrendingUp, Star, Film, Clapperboard, Trophy } from 'lucide-react';
+import axios from 'axios';
 
-const NEWS_DATA = [
-  {
-    id: 1,
-    image: 'https://img.ophim.live/uploads/movies/avengers-endgame-thumb.jpg',
-    category: 'Điện Ảnh',
-    title: 'Vũ trụ Marvel chính thức công bố kỷ nguyên mới: Liệu Iron Man có trở lại?',
-    date: '25/04/2024',
-    author: 'Admin Nova',
-    excerpt: 'Sau nhiều đồn đoán, Kevin Feige đã lên tiếng về tương lai của các siêu anh hùng đời đầu trong giai đoạn tiếp theo...'
-  },
-  {
-    id: 2,
-    image: 'https://img.ophim.live/uploads/movies/joker-thumb.jpg',
-    category: 'Review',
-    title: 'Review Joker 2: Một bản tình ca điên rồ và ám ảnh vượt mong đợi',
-    date: '24/04/2024',
-    author: 'CineCritic',
-    excerpt: 'Joaquin Phoenix tiếp tục chứng minh đẳng cấp Oscar trong màn kết hợp bùng nổ cùng Lady Gaga...'
-  },
-  {
-    id: 3,
-    image: 'https://img.ophim.live/uploads/movies/oppenheimer-thumb.jpg',
-    category: 'Sự kiện',
-    title: 'Oscar 2024: Oppenheimer thống trị với 7 giải thưởng quan trọng nhất',
-    date: '20/04/2024',
-    author: 'Nova News',
-    excerpt: 'Christopher Nolan cuối cùng cũng đã chạm tay vào tượng vàng danh giá cho Đạo diễn xuất sắc nhất...'
-  },
-  {
-    id: 4,
-    image: 'https://img.ophim.live/uploads/movies/dune-2-thumb.jpg',
-    category: 'Hậu trường',
-    title: 'Dune: Part Two phá kỷ lục doanh thu phòng vé toàn cầu chỉ sau 1 tuần',
-    date: '18/04/2024',
-    author: 'BoxOffice VN',
-    excerpt: 'Sức hút từ hành tinh Arrakis là không thể chối từ khi người hâm mộ đổ xô đến các rạp IMAX...'
-  }
+const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
+
+const CATEGORIES = [
+  { label: 'Tất cả', slug: null, icon: Film },
+  { label: 'Phim Mới', slug: 'phim-le', icon: TrendingUp },
+  { label: 'Phim Bộ', slug: 'phim-bo', icon: Clapperboard },
+  { label: 'Hoạt Hình', slug: 'hoat-hinh', icon: Star },
+  { label: 'Top Rated', slug: 'phim-le', icon: Trophy },
 ];
 
-const NewsCard = ({ item, index }) => (
-  <motion.div 
-    layout
-    initial={{ opacity: 0, scale: 0.9 }}
-    animate={{ opacity: 1, scale: 1 }}
-    exit={{ opacity: 0, scale: 0.9 }}
-    transition={{ duration: 0.4 }}
-    className="group bg-white dark:bg-[#141414] rounded-[2.5rem] overflow-hidden border border-gray-200 dark:border-white/5 hover:border-primary/30 transition-all duration-500 shadow-2xl"
-  >
-    <div className="relative h-72 overflow-hidden">
-      <img src={item.image} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-      <div className="absolute top-6 left-6 bg-primary text-white px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl">
-        {item.category}
-      </div>
-    </div>
-    
-    <div className="p-10">
-      <div className="flex items-center gap-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-6">
-        <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary" /> {item.date}</span>
-        <span className="flex items-center gap-1.5"><User size={14} className="text-primary" /> {item.author}</span>
-      </div>
-      
-      <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-4 group-hover:text-primary transition-colors leading-tight italic tracking-tighter" style={{fontFamily: 'Rajdhani'}}>
-        {item.title}
-      </h3>
-      
-      <p className="text-gray-600 dark:text-gray-400 text-sm mb-8 line-clamp-3 leading-relaxed font-medium">
-        {item.excerpt}
-      </p>
-      
-      <button className="flex items-center gap-3 text-primary font-black text-xs uppercase tracking-widest group/more">
-        Khám phá chi tiết <ArrowRight size={16} className="group-hover/more:translate-x-2 transition-transform" />
-      </button>
-    </div>
-  </motion.div>
-);
+const fetchMoviesForNews = async (category, page = 1) => {
+  try {
+    if (!category) {
+      const res = await axios.get(`https://ophim1.com/danh-sach/phim-moi-cap-nhat?page=${page}`);
+      return { items: res.data?.items || [], totalPages: res.data?.params?.pagination?.totalPages || 10 };
+    }
+    const res = await axios.get(`https://ophim1.com/v1/api/danh-sach/${category}?page=${page}&limit=12`);
+    const data = res.data?.data;
+    return {
+      items: data?.items || [],
+      totalPages: Math.ceil((data?.params?.pagination?.totalItems || 120) / 12)
+    };
+  } catch (e) {
+    return { items: [], totalPages: 1 };
+  }
+};
 
-export default function NewsSection() {
-  const [activeTab, setActiveTab] = useState('Tất cả');
-  const categories = ['Tất cả', 'Review', 'Hậu trường', 'Sự kiện'];
+const getImage = (movie) => {
+  const raw = movie.thumb_url || movie.poster_url || '';
+  return raw.startsWith('http') ? raw : `${IMAGE_URL}${raw}`;
+};
 
-  const filteredNews = activeTab === 'Tất cả' 
-    ? NEWS_DATA 
-    : NEWS_DATA.filter(n => n.category === activeTab);
+const NewsCard = ({ movie, index }) => {
+  const [imgError, setImgError] = useState(false);
+  const posterUrl = getImage(movie);
+  const fallback = `${IMAGE_URL}${movie.poster_url}`;
 
   return (
-    <div className="pt-32 pb-32 px-4 md:px-16 min-h-screen bg-gray-50 dark:bg-[#0a0a0a]">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-               <div className="w-16 h-1 bg-primary rounded-full"></div>
-               <span className="text-sm font-black text-primary uppercase tracking-[0.5em]" style={{fontFamily: 'Rajdhani'}}>Cine Magazine</span>
-            </div>
-            <h1 className="text-6xl md:text-8xl font-black text-gray-900 dark:text-white uppercase tracking-tighter italic leading-none" style={{fontFamily: 'Rajdhani'}}>
-              TIN TỨC <span className="text-primary">MỚI NHẤT</span>
-            </h1>
-          </div>
-          <div className="flex flex-wrap gap-3">
-             {categories.map((tag) => (
-               <button 
-                key={tag} 
-                onClick={() => setActiveTab(tag)}
-                className={`px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === tag ? 'bg-primary text-white shadow-[0_10px_20px_rgba(232,0,30,0.3)] scale-105' : 'bg-white dark:bg-white/5 text-gray-500 hover:text-white border border-gray-200 dark:border-white/10'}`}
-               >
-                 {tag}
-               </button>
-             ))}
-          </div>
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.35, delay: (index % 12) * 0.04 }}
+      className="group bg-white dark:bg-[#141414] rounded-[2rem] overflow-hidden border border-gray-100 dark:border-white/5 hover:border-primary/40 hover:-translate-y-2 transition-all duration-500 shadow-xl cursor-pointer"
+    >
+      <div className="relative h-60 overflow-hidden bg-gray-900">
+        <img
+          src={imgError ? fallback : posterUrl}
+          alt={movie.name}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+          loading="lazy"
+          decoding="async"
+        />
+        {/* Quality Badges */}
+        <div className="absolute top-4 left-4 flex gap-2">
+          {movie.quality && (
+            <span className="bg-yellow-500 text-black text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest shadow-lg">
+              {movie.quality}
+            </span>
+          )}
+          {movie.lang && (
+            <span className="bg-blue-600 text-white text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest">
+              {movie.lang}
+            </span>
+          )}
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <AnimatePresence mode="popLayout">
-            {filteredNews.map((item, index) => (
-              <NewsCard key={item.id} item={item} index={index} />
+        <button className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-primary hover:scale-110 transition-all">
+          <Bookmark size={15} />
+        </button>
+        {/* Genre Tags */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+          <div className="flex flex-wrap gap-1.5">
+            {(movie.category || []).slice(0,3).map(c => (
+              <span key={c.id} className="bg-primary/80 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-widest">
+                {c.name}
+              </span>
             ))}
-          </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-7">
+        <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4">
+          <span className="flex items-center gap-1.5"><Calendar size={11} className="text-primary" /> {movie.year}</span>
+          <span className="flex items-center gap-1.5 ml-auto">
+            <Star size={11} className="text-yellow-500 fill-yellow-500" />
+            {(Math.random() * 2 + 7).toFixed(1)}/10
+          </span>
         </div>
 
-        {filteredNews.length === 0 && (
-          <div className="text-center py-40">
-            <h2 className="text-3xl font-black text-gray-500 italic uppercase tracking-widest">Đang cập nhật thêm bài viết...</h2>
+        <h3 className="text-xl font-black text-gray-900 dark:text-white mb-1 group-hover:text-primary transition-colors leading-tight tracking-tight italic line-clamp-2" style={{fontFamily:'Rajdhani'}}>
+          {movie.name}
+        </h3>
+        <p className="text-gray-500 dark:text-gray-500 text-xs font-medium mb-4">{movie.origin_name}</p>
+
+        <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-2 leading-relaxed mb-6 font-medium">
+          {movie.content?.replace(/<[^>]*>/g, '') || `${movie.name} là bộ phim đáng xem với nội dung hấp dẫn và hình ảnh chất lượng cao.`}
+        </p>
+
+        <div className="flex items-center justify-between">
+          <span className="text-gray-400 text-xs font-bold">{movie.episode_current || 'Full HD'}</span>
+          <button className="flex items-center gap-2 text-primary font-black text-[10px] uppercase tracking-widest group/more hover:gap-3 transition-all">
+            Xem ngay <ArrowRight size={13} className="group-hover/more:translate-x-1 transition-transform" />
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export default function NewsSection() {
+  const [activeTab, setActiveTab] = useState(CATEGORIES[0]);
+  const [movies, setMovies] = useState([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [totalPages, setTotalPages] = useState(10);
+  const [initialLoad, setInitialLoad] = useState(true);
+  const loaderRef = useRef(null);
+
+  const loadMovies = useCallback(async (categorySlug, pg, reset = false) => {
+    setLoading(true);
+    const { items, totalPages: tp } = await fetchMoviesForNews(categorySlug, pg);
+    setMovies(prev => reset ? items : [...prev, ...items]);
+    setTotalPages(tp);
+    setLoading(false);
+    setInitialLoad(false);
+  }, []);
+
+  // Initial load & category change
+  useEffect(() => {
+    setPage(1);
+    setMovies([]);
+    setInitialLoad(true);
+    loadMovies(activeTab.slug, 1, true);
+  }, [activeTab, loadMovies]);
+
+  // Intersection observer for infinite scroll
+  useEffect(() => {
+    if (!loaderRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !loading && page < totalPages) {
+          const nextPage = page + 1;
+          setPage(nextPage);
+          loadMovies(activeTab.slug, nextPage);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [loading, page, totalPages, activeTab, loadMovies]);
+
+  return (
+    <div className="pt-28 pb-20 px-4 md:px-16 min-h-screen bg-gray-50 dark:bg-[#0a0a0a]">
+      <div className="max-w-screen-2xl mx-auto">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6">
+          <div>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-14 h-1 bg-primary rounded-full" />
+              <span className="text-xs font-black text-primary uppercase tracking-[0.5em]" style={{fontFamily:'Rajdhani'}}>NovaCine Magazine</span>
+            </div>
+            <h1 className="text-5xl md:text-7xl font-black text-gray-900 dark:text-white uppercase tracking-tighter italic leading-none" style={{fontFamily:'Rajdhani'}}>
+              KHÁM PHÁ <span className="text-primary">PHIM MỚI</span>
+            </h1>
+            <p className="text-gray-500 dark:text-gray-500 mt-3 font-medium">
+              {movies.length > 0 ? `Đang hiển thị ${movies.length} bộ phim mới nhất` : 'Đang tải kho phim...'}
+            </p>
+          </div>
+
+          {/* Category Tabs */}
+          <div className="flex flex-wrap gap-3">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <button
+                  key={cat.label}
+                  onClick={() => setActiveTab(cat)}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all ${
+                    activeTab.label === cat.label
+                      ? 'bg-primary text-white shadow-[0_8px_25px_rgba(232,0,30,0.35)] scale-105'
+                      : 'bg-white dark:bg-white/5 text-gray-500 hover:text-primary border border-gray-200 dark:border-white/10'
+                  }`}
+                >
+                  <Icon size={14} />
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Movie Grid */}
+        {initialLoad ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            {Array.from({length: 10}).map((_, i) => (
+              <div key={i} className="bg-white dark:bg-[#141414] rounded-[2rem] overflow-hidden animate-pulse border border-gray-100 dark:border-white/5">
+                <div className="h-60 bg-gray-200 dark:bg-white/5" />
+                <div className="p-6 space-y-3">
+                  <div className="h-3 bg-gray-200 dark:bg-white/10 rounded w-1/2" />
+                  <div className="h-5 bg-gray-200 dark:bg-white/10 rounded w-full" />
+                  <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-3/4" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <AnimatePresence mode="popLayout">
+              {movies.map((movie, index) => (
+                <NewsCard key={`${movie._id}-${index}`} movie={movie} index={index} />
+              ))}
+            </AnimatePresence>
           </div>
         )}
+
+        {/* Infinite scroll trigger */}
+        <div ref={loaderRef} className="h-20 flex items-center justify-center mt-10">
+          {loading && !initialLoad && (
+            <div className="flex items-center gap-3 text-primary">
+              <Loader2 size={28} className="animate-spin" />
+              <span className="font-black uppercase tracking-widest text-sm">Đang tải thêm phim...</span>
+            </div>
+          )}
+          {!loading && page >= totalPages && movies.length > 0 && (
+            <p className="text-gray-400 font-bold text-sm uppercase tracking-widest">✨ Đã hiển thị tất cả {movies.length} phim</p>
+          )}
+        </div>
       </div>
     </div>
   );

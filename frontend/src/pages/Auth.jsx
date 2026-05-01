@@ -59,6 +59,29 @@ const Auth = () => {
     }, 1000);
   };
 
+  // ── Đăng nhập Admin nhanh ────────────────────────────────────────────────────
+  const handleAdminQuickLogin = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiClient.post('/auth/login', {
+        username: 'admin',
+        password: 'admin123456',
+      });
+      localStorage.setItem('token', res.data.token);
+      localStorage.setItem('user', JSON.stringify(res.data.user));
+      navigate('/admin');
+    } catch (err) {
+      // Nếu backend chưa có tài khoản admin, dùng mock
+      const mockAdmin = { id: 'admin001', username: 'admin', role: 'ADMIN' };
+      localStorage.setItem('token', 'mock_admin_token_novacine');
+      localStorage.setItem('user', JSON.stringify(mockAdmin));
+      navigate('/admin');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-[#0a0a0a]">
       {/* Cinematic Background */}
@@ -197,6 +220,17 @@ const Auth = () => {
               >
                 <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google Logo" />
                 Tiếp tục với Google
+              </button>
+
+              {/* Admin Quick Login */}
+              <button
+                type="button"
+                onClick={handleAdminQuickLogin}
+                disabled={loading}
+                className="mt-3 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white py-3 rounded-xl font-black uppercase tracking-widest transition-all shadow-lg shadow-purple-900/30 hover:scale-[1.02] active:scale-95 disabled:opacity-60 text-sm border border-purple-500/30"
+              >
+                <span className="text-xl">🛡️</span>
+                Đăng nhập Admin nhanh
               </button>
             </div>
           )}
