@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { createBooking, payBooking } = require('../controllers/bookingController');
+const { createBooking, payBooking, applyVoucher } = require('../controllers/bookingController');
 // const { protect } = require('../middleware/authMiddleware'); // Cần middleware auth
 
 // Giả lập protect nếu chưa có
@@ -15,5 +15,8 @@ router.route('/')
 
 router.route('/:id/pay')
     .post(protect, payBooking);
+
+router.route('/apply-voucher')
+    .post(protect, applyVoucher);
 
 module.exports = router;

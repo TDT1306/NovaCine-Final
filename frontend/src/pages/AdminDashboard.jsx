@@ -112,6 +112,12 @@ const AdminDashboard = () => {
              >
                Bình luận
              </button>
+             <button 
+               onClick={() => setActiveTab('showtimes')}
+               className={`whitespace-nowrap px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'showtimes' ? 'bg-primary text-gray-900 dark:text-white shadow-lg' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}
+             >
+               Suất Chiếu
+             </button>
           </div>
         </div>
 
@@ -246,6 +252,38 @@ const AdminDashboard = () => {
                    ))}
                  </tbody>
                </table>
+            </div>
+          </div>
+        ) : activeTab === 'showtimes' ? (
+          <div className="glass-panel rounded-[2rem] p-6 md:p-10 border border-gray-100 dark:border-white/5">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+              <div>
+                <h2 className="text-2xl font-black uppercase tracking-tighter flex items-center gap-3" style={{fontFamily: 'Rajdhani'}}>
+                  <span className="text-primary">⚡</span> Smart Scheduler
+                </h2>
+                <p className="text-gray-500 text-sm mt-1 font-medium">Hệ thống AI tự động phân bổ lịch chiếu cho toàn quốc dựa trên thời lượng và phòng trống.</p>
+              </div>
+              <button onClick={async () => {
+                if(!window.confirm('Khởi chạy hệ thống tự động tạo lịch chiếu cho hôm nay?')) return;
+                try {
+                  const res = await apiClient.post('/admin/generate-schedule');
+                  alert(res.data.message);
+                } catch(e) {
+                  alert('Lỗi: Hệ thống không thể tạo lịch chiếu.');
+                }
+              }} className="bg-primary hover:bg-red-700 text-gray-900 dark:text-white font-black px-8 py-4 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-xl shadow-primary/20 transform hover:-translate-y-1 active:scale-95">
+                Auto Generate Now
+              </button>
+            </div>
+            
+            <div className="text-center py-24 border border-dashed border-gray-200 dark:border-white/10 rounded-3xl bg-gray-100/50 dark:bg-white/[0.01]">
+              <div className="w-24 h-24 rounded-full bg-white/5 mx-auto mb-6 flex items-center justify-center border border-white/10 shadow-[0_0_30px_rgba(255,255,255,0.05)]">
+                <span className="text-5xl animate-pulse">🤖</span>
+              </div>
+              <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter mb-2 italic">NovaCine AI Scheduler</h3>
+              <p className="text-gray-500 font-medium max-w-md mx-auto leading-relaxed">
+                Nhấn nút "Auto Generate" để thuật toán phân bổ hàng ngàn suất chiếu hoàn hảo trên tất cả các cụm rạp.
+              </p>
             </div>
           </div>
         ) : (

@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getMovieDetails } from '../api/ophimClient';
 
-const MovieCard = ({ movie, loading: isSkeleton = false, rank }) => {
+const MovieCard = memo(({ movie, loading: isSkeleton = false, rank }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [trailerId, setTrailerId] = useState(null);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -110,6 +110,8 @@ const MovieCard = ({ movie, loading: isSkeleton = false, rank }) => {
       </div>
     </Link>
   );
-};
+});
+
+MovieCard.displayName = 'MovieCard';
 
 export default MovieCard;

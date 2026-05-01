@@ -29,6 +29,15 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true
     },
+    novaPoints: {
+        type: Number,
+        default: 0
+    },
+    membershipTier: {
+        type: String,
+        enum: ['MEMBER', 'SILVER', 'GOLD', 'DIAMOND'],
+        default: 'MEMBER'
+    },
     createdAt: {
         type: Date,
         default: Date.now

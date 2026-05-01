@@ -1,25 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { searchMovies } from '../api/ophimClient';
+import { searchMovies, getMoviesByGenre, getMoviesByCategory } from '../api/ophimClient';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
 const Search = () => {
-  const [searchParams] = useSearchParams();
-  const query = searchParams.get('q');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') || '';
   
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    genre: '',
+    year: '',
+    country: ''
+  });
 
   useEffect(() => {
-    if (!query) return;
+    if (!query && !filters.genre && !filters.year && !filters.country) return;
 
     const fetchResults = async () => {
       setLoading(true);
       try {
-        const data = await searchMovies(query);
+        let data;
+        if (filters.genre) {
+          data = await getMoviesByGenre(filters.genre, 1);
+        } else if (filters.country) {
+          data = await getMoviesByCategory(filters.country, 1);
+        } else if (filters.year) {
+          // Assume year filter uses search or custom API
+          data = await searchMovies(query);
+        } else {
+          data = await searchMovies(query);
+        }
+        
         if (data && data.data && data.data.items) {
-          setMovies(data.data.items);
+          let filteredMovies = data.data.items;
+          
+          // Apply additional filters
+          if (filters.year) {
+            filteredMovies = filteredMovies.filter(m => m.year === filters.year);
+          }
+          if (filters.genre && !filters.genre.includes('all')) {
+            filteredMovies = filteredMovies.filter(m => m.genre && m.genre.includes(filters.genre));
+          }
+          
+          setMovies(filteredMovies);
         } else {
           setMovies([]);
         }
@@ -31,7 +57,62 @@ const Search = () => {
     };
 
     fetchResults();
-  }, [query]);
+  }, [query, filters]);
+
+  const handleFilterChange = (key, value) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
+    }
+    setSearchParams(newParams);
+  };
+
+  return (
+    <div className="bg-white dark:bg-[#141414] min-h-screen pt-24 pb-12 px-4 md:px-12 text-gray-900 dark:text-white">
+      <h1 className="text-3xl font-bold mb-8">
+        Kết quả tìm kiếm cho: <span className="text-red-500">"{query}"</span>
+      </h1>
+
+      {/* Filters */}
+      <div className="mb-8 flex flex-wrap gap-4">
+        <select 
+          value={filters.genre} 
+          onChange={(e) => handleFilterChange('genre', e.target.value)}
+          className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg"
+        >
+          <option value="">Tất cả thể loại</option>
+          <option value="hanh-dong">Hành Động</option>
+          <option value="hai-huoc">Hài Hước</option>
+          <option value="kinh-di">Kinh Dị</option>
+          <option value="tinh-cam">Tình Cảm</option>
+        </select>
+        
+        <select 
+          value={filters.year} 
+          onChange={(e) => handleFilterChange('year', e.target.value)}
+          className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg"
+        >
+          <option value="">Tất cả năm</option>
+          {Array.from({length: 10}, (_, i) => 2026 - i).map(year => (
+            <option key={year} value={year}>{year}</option>
+          ))}
+        </select>
+        
+        <select 
+          value={filters.country} 
+          onChange={(e) => handleFilterChange('country', e.target.value)}
+          className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg"
+        >
+          <option value="">Tất cả quốc gia</option>
+          <option value="trung-quoc">Trung Quốc</option>
+          <option value="han-quoc">Hàn Quốc</option>
+          <option value="nhat-ban">Nhật Bản</option>
+          <option value="my">Mỹ</option>
+        </select>
+      </div>
 
   return (
     <div className="bg-white dark:bg-[#141414] min-h-screen pt-24 pb-12 px-4 md:px-12 text-gray-900 dark:text-white">

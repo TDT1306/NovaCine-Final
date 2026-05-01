@@ -19,10 +19,11 @@ const useCategoryData = (type, slug) => {
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchData = useCallback(async (pageNum = 1) => {
-    setLoading(true);
+  const fetchData = useCallback(async (pageNum = 1, append = false) => {
+    if (!append) setLoading(true);
     setError(null);
     try {
       let data = null;
@@ -30,61 +31,57 @@ const useCategoryData = (type, slug) => {
       if (type === 'category') {
         if (slug === 'phim-moi-cap-nhat') {
           data = await getLatestMovies(pageNum);
-          setTitle('Phim Mới Cập Nhật');
+          if (!append) setTitle('Phim Mới Cập Nhật');
         } else {
           const res = await getMoviesByCategory(slug, pageNum);
           data = res?.data;
-          if (data) setTitle(data.titlePage || 'Danh mục phim');
+          if (data && !append) setTitle(data.titlePage || 'Danh mục phim');
         }
       } else if (type === 'genre') {
         const res = await getMoviesByGenre(slug, pageNum);
         data = res?.data;
-        if (data) setTitle(data.titlePage || 'Thể loại phim');
+        if (data && !append) setTitle(data.titlePage || 'Thể loại phim');
       } else if (type === 'country') {
         const res = await getMoviesByCountry(slug, pageNum);
         data = res?.data;
         const countryInfo = COUNTRY_LABELS[slug];
-        if (countryInfo) {
+        if (countryInfo && !append) {
           setTitle(`${countryInfo.flag} Phim ${countryInfo.label}`);
-        } else {
+        } else if (data && !append) {
           setTitle(data?.titlePage || 'Phim theo Quốc Gia');
         }
       }
 
       if (data && data.items) {
-        setMovies(data.items);
+        if (append) {
+          setMovies(prev => [...prev, ...data.items]);
+        } else {
+          setMovies(data.items);
+        }
+        setHasMore(data.items.length > 0 && pageNum < 10); // Assume max 10 pages
       } else {
-        setMovies([]);
+        if (!append) setMovies([]);
+        setHasMore(false);
       }
     } catch (err) {
       setError(err);
-       
       console.error('Error fetching category data:', err);
     } finally {
-      setLoading(false);
+      if (!append) setLoading(false);
     }
   }, [slug, type]);
 
   useEffect(() => {
     setMovies([]);
     setPage(1);
-    void fetchData(1);
+    setHasMore(true);
+    void fetchData(1, false);
   }, [fetchData]);
 
-  const nextPage = () => {
+  const nextPage = async () => {
     const next = page + 1;
     setPage(next);
-    void fetchData(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const prevPage = () => {
-    if (page > 1) {
-      const prev = page - 1;
-      setPage(prev);
-      void fetchData(prev);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    await fetchData(next, true);
   };
 
   return {
@@ -92,8 +89,8 @@ const useCategoryData = (type, slug) => {
     title,
     loading,
     page,
+    hasMore,
     nextPage,
-    prevPage,
     error,
     refetch: fetchData,
   };

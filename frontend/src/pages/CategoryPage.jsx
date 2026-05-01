@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useCategoryData from '../hooks/useCategoryData';
 
@@ -38,16 +38,27 @@ const CountryQuickLinks = ({ slug }) => (
 
 const CategoryPage = ({ type }) => {
   const { slug } = useParams();
-  const { movies, title, loading, page, nextPage, prevPage } = useCategoryData(type, slug);
+  const { movies, title, loading, page, nextPage, hasMore } = useCategoryData(type, slug);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreRef = useRef();
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loading && !isLoadingMore) {
+          setIsLoadingMore(true);
+          nextPage().finally(() => setIsLoadingMore(false));
+        }
+      },
+      { threshold: 1.0 }
+    );
 
-  const handleNextPage = () => {
-    nextPage();
-  };
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
 
-  const handlePrevPage = () => {
-    prevPage();
-  };
+    return () => observer.disconnect();
+  }, [hasMore, loading, isLoadingMore, nextPage]);
 
 
   return (
@@ -92,27 +103,16 @@ const CategoryPage = ({ type }) => {
             ))}
           </div>
 
-          {/* Pagination */}
-          <div className="flex justify-center mt-12 space-x-4">
-            <button
-              onClick={handlePrevPage}
-              disabled={page === 1}
-              className={`px-6 py-2 rounded font-bold transition-colors ${
-                page === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-gray-700 hover:bg-gray-600 text-gray-900 dark:text-white'
-              }`}
-            >
-              ← Trang trước
-            </button>
-            <span className="px-4 py-2 text-lg font-bold bg-red-600 rounded">{page}</span>
-            <button
-              onClick={handleNextPage}
-              className="bg-gray-700 hover:bg-gray-600 text-gray-900 dark:text-white px-6 py-2 rounded font-bold transition-colors"
-            >
-              Trang sau →
-            </button>
-          </div>
+          {/* Load More Trigger */}
+          {hasMore && (
+            <div ref={loadMoreRef} className="flex justify-center mt-12">
+              {isLoadingMore ? (
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-red-600"></div>
+              ) : (
+                <p className="text-gray-500 text-sm">Cuộn để tải thêm...</p>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <div className="text-center mt-20 text-gray-600 dark:text-gray-400 text-xl">

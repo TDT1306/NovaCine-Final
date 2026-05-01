@@ -1,4 +1,6 @@
 const Booking = require('../models/Booking');
+const User = require('../models/User');
+const Voucher = require('../models/Voucher');
 const Ticket = require('../models/Ticket');
 const Showtime = require('../models/Showtime');
 const Seat = require('../models/Seat');
@@ -82,6 +84,25 @@ exports.payBooking = async (req, res, next) => {
         booking.status = 'PAID';
         await booking.save();
 
+        // --- HỆ THỐNG THÀNH VIÊN: TÍCH LŨY ĐIỂM VÀ LÊN HẠNG ---
+        const pointsEarned = Math.floor(booking.totalAmount / 10000); // 10k = 1 điểm
+        const user = await User.findById(booking.userId);
+        if (user) {
+            user.novaPoints += pointsEarned;
+            
+            // Cập nhật hạng thành viên
+            if (user.novaPoints >= 5000) {
+                user.membershipTier = 'DIAMOND';
+            } else if (user.novaPoints >= 2000) {
+                user.membershipTier = 'GOLD';
+            } else if (user.novaPoints >= 500) {
+                user.membershipTier = 'SILVER';
+            }
+            await user.save();
+            console.log(`✨ Cấp ${pointsEarned} điểm cho User ${user.username}. Hạng hiện tại: ${user.membershipTier}`);
+        }
+        // ----------------------------------------------------
+
         const { email, movieTitle, cinemaName, showtime, seats } = req.body;
 
         // Tự động gửi email vé (Chạy ngầm)
@@ -95,6 +116,37 @@ exports.payBooking = async (req, res, next) => {
         });
 
         res.status(200).json({ success: true, message: 'Thanh toán thành công!', data: booking });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Kiểm tra mã giảm giá
+// @route   POST /api/bookings/apply-voucher
+// @access  Private
+exports.applyVoucher = async (req, res, next) => {
+    try {
+        const { code } = req.body;
+        if (!code) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập mã giảm giá' });
+        }
+
+        const voucher = await Voucher.findOne({ code: code.toUpperCase() });
+        if (!voucher) {
+            return res.status(404).json({ success: false, message: 'Mã giảm giá không hợp lệ' });
+        }
+
+        if (!voucher.isValid()) {
+            return res.status(400).json({ success: false, message: 'Mã giảm giá đã hết hạn hoặc hết lượt sử dụng' });
+        }
+
+        res.status(200).json({ 
+            success: true, 
+            message: 'Áp dụng mã giảm giá thành công!',
+            data: {
+                discountPercent: voucher.discountPercent
+            }
+        });
     } catch (error) {
         next(error);
     }

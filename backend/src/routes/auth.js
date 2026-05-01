@@ -3,7 +3,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
-const User = require('../../models/User');
+const User = require('../models/User');
+const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -123,6 +124,19 @@ router.post('/login', authLimiter, loginValidation, async (req, res, next) => {
                 role: user.role,
             },
         });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// ─── Lấy Thông Tin Cá Nhân ───────────────────────────────────────────────────
+router.get('/me', protect, async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'Người dùng không tồn tại' });
+        }
+        res.json({ success: true, data: user });
     } catch (error) {
         next(error);
     }

@@ -7,6 +7,7 @@ import { Play, CreditCard, Trash2 } from 'lucide-react';
 
 const History = () => {
   const [history, setHistory] = useState([]);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('watch'); // 'watch' or 'booking'
 
@@ -16,8 +17,14 @@ const History = () => {
 
   const fetchHistory = async () => {
     try {
-      const res = await apiClient.get('/history');
-      setHistory(res.data);
+      const [historyRes, profileRes] = await Promise.all([
+        apiClient.get('/history').catch(() => ({ data: [] })),
+        apiClient.get('/auth/me').catch(() => ({ data: { data: null } }))
+      ]);
+      setHistory(historyRes.data || []);
+      if(profileRes.data && profileRes.data.data) {
+         setProfile(profileRes.data.data);
+      }
     } catch {
       console.error('History Fetch Error');
     } finally {
@@ -56,6 +63,19 @@ const History = () => {
               BẢN GHI <span className="text-primary">{activeTab === 'watch' ? 'CÁ NHÂN' : 'GIAO DỊCH'}</span>
             </h1>
             <p className="text-xs text-gray-500 font-bold uppercase tracking-[0.4em]">Quản lý hoạt động của anh tại NovaCine</p>
+            {profile && (
+               <div className="mt-4 flex items-center gap-4 bg-gray-100 dark:bg-white/5 p-4 rounded-2xl border border-gray-200 dark:border-white/10 w-fit">
+                  <div className="flex flex-col">
+                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Hạng Thành Viên</span>
+                     <span className={`text-xl font-black uppercase tracking-tighter ${profile.membershipTier === 'DIAMOND' ? 'text-blue-400' : profile.membershipTier === 'GOLD' ? 'text-yellow-500' : profile.membershipTier === 'SILVER' ? 'text-gray-400' : 'text-primary'}`}>{profile.membershipTier || 'MEMBER'}</span>
+                  </div>
+                  <div className="w-px h-8 bg-gray-300 dark:bg-white/10"></div>
+                  <div className="flex flex-col">
+                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Nova Points</span>
+                     <span className="text-xl font-black text-gray-900 dark:text-white">{profile.novaPoints || 0} Pts</span>
+                  </div>
+               </div>
+            )}
           </div>
 
           {/* Tab Switcher */}
