@@ -13,6 +13,10 @@ const BookingPage = () => {
     const [loading, setLoading] = useState(false);
     const [showtimeData, setShowtimeData] = useState(null);
     const [booking, setBooking] = useState(null);
+    const [voucherCode, setVoucherCode] = useState('');
+    const [discountPercent, setDiscountPercent] = useState(0);
+    const [applyingVoucher, setApplyingVoucher] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState('MOMO');
 
     useEffect(() => {
         const fetchShowtime = async () => {
@@ -26,20 +30,36 @@ const BookingPage = () => {
         fetchShowtime();
     }, [showtimeId]);
 
-    const totalAmount = selectedSeats.length * (showtimeData?.basePrice || 100000);
+    const subTotal = selectedSeats.length * (showtimeData?.basePrice || 100000);
+    const totalAmount = discountPercent > 0 ? subTotal - (subTotal * discountPercent / 100) : subTotal;
+
+    const handleApplyVoucher = async () => {
+        if (!voucherCode) return;
+        setApplyingVoucher(true);
+        try {
+            const res = await apiClient.post('/bookings/apply-voucher', { code: voucherCode });
+            setDiscountPercent(res.data.data.discountPercent);
+            alert(res.data.message);
+        } catch (error) {
+            alert(error.response?.data?.message || 'Mã giảm giá không hợp lệ');
+            setDiscountPercent(0);
+        } finally {
+            setApplyingVoucher(false);
+        }
+    };
 
     const handleBooking = async () => {
         if (selectedSeats.length === 0) return;
         setLoading(true);
         try {
-            // Gọi API tạo đơn hàng (Backend đã có /api/bookings)
             const res = await apiClient.post('/bookings', {
                 showtimeId,
-                seatIds: selectedSeats.map(s => s.id || s) // Giả định selectedSeats là mảng ID
+                seatIds: selectedSeats.map(s => s.id || s),
+                voucherCode: discountPercent > 0 ? voucherCode : undefined
             });
             setBooking(res.data.data);
             setStep(2);
-            } catch {
+        } catch {
             alert('Có lỗi xảy ra khi tạo đơn hàng. Anh vui lòng thử lại nhé!');
         } finally {
             setLoading(false);
@@ -88,31 +108,40 @@ const BookingPage = () => {
                                 {/* Payment Method Selector */}
                                 <div className="flex gap-4 mb-8">
                                     <button 
-                                        className="flex-1 py-3 px-4 rounded-xl font-black text-sm uppercase tracking-widest border-2 border-primary bg-primary/10 text-gray-900 dark:text-white"
+                                        onClick={() => setPaymentMethod('MOMO')}
+                                        className={`flex-1 py-3 px-4 rounded-xl font-black text-sm uppercase tracking-widest border-2 transition-all ${paymentMethod === 'MOMO' ? 'border-[#A50064] bg-[#A50064]/10 text-[#A50064] dark:text-white' : 'border-gray-200 dark:border-white/10 bg-transparent text-gray-500 hover:border-[#A50064]/50'}`}
                                     >
                                         <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="Momo" className="h-6 inline-block mr-2" />
                                         MOMO WALLET
                                     </button>
                                     <button 
-                                        className="flex-1 py-3 px-4 rounded-xl font-black text-sm uppercase tracking-widest border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-400 opacity-50 cursor-not-allowed"
+                                        onClick={() => setPaymentMethod('VNPAY')}
+                                        className={`flex-1 py-3 px-4 rounded-xl font-black text-sm uppercase tracking-widest border-2 transition-all ${paymentMethod === 'VNPAY' ? 'border-[#005BAA] bg-[#005BAA]/10 text-[#005BAA] dark:text-white' : 'border-gray-200 dark:border-white/10 bg-transparent text-gray-500 hover:border-[#005BAA]/50'}`}
                                     >
-                                        VIETQR (Bảo trì)
+                                        <img src="https://vnpay.vn/s1/statics.vnpay.vn/2023/9/06ncktiwd6dc/logo-header.png" alt="VNPay" className="h-5 inline-block mr-2" />
+                                        VNPAY SANDBOX
                                     </button>
                                 </div>
 
-                                <div className="flex flex-col items-center justify-center p-8 bg-[#A50064] rounded-3xl shadow-[0_0_50px_rgba(165,0,100,0.2)]">
-                                    <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="Momo" className="h-12 mb-6" />
-                                    <p className="text-gray-900 dark:text-white text-xs font-black uppercase tracking-widest mb-4">Quét mã Momo để thanh toán</p>
-                                    <div className="relative p-2 bg-white rounded-xl">
-                                        <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=momo://pay?amount=${totalAmount}&message=NOVACINE_${booking?._id}`} alt="Momo QR" className="w-48 h-48" />
-                                        {loading && (
-                                            <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm rounded-xl">
-                                                <Loader2 className="animate-spin text-[#A50064]" size={40} />
-                                            </div>
-                                        )}
+                                {paymentMethod === 'MOMO' ? (
+                                    <div className="flex flex-col items-center justify-center p-8 bg-[#A50064] rounded-3xl shadow-[0_0_50px_rgba(165,0,100,0.2)]">
+                                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="Momo" className="h-12 mb-6" />
+                                        <p className="text-gray-900 dark:text-white text-xs font-black uppercase tracking-widest mb-4">Quét mã Momo để thanh toán</p>
+                                        <div className="relative p-2 bg-white rounded-xl">
+                                            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=momo://pay?amount=${booking?.totalAmount || totalAmount}&message=NOVACINE_${booking?._id}`} alt="Momo QR" className="w-48 h-48" />
+                                        </div>
+                                        <p className="mt-6 text-gray-900 dark:text-white font-black text-3xl">{(booking?.totalAmount || totalAmount).toLocaleString()} VNĐ</p>
                                     </div>
-                                    <p className="mt-6 text-gray-900 dark:text-white font-black text-3xl">{booking?.totalAmount?.toLocaleString() || totalAmount.toLocaleString()} VNĐ</p>
-                                </div>
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center p-8 bg-[#005BAA] rounded-3xl shadow-[0_0_50px_rgba(0,91,170,0.2)]">
+                                        <img src="https://vnpay.vn/s1/statics.vnpay.vn/2023/9/06ncktiwd6dc/logo-header.png" alt="VNPay" className="h-8 mb-6 brightness-0 invert" />
+                                        <p className="text-gray-900 dark:text-white text-xs font-black uppercase tracking-widest mb-4">Cổng thanh toán quốc gia VNPAY</p>
+                                        <div className="relative p-2 bg-white rounded-xl">
+                                            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=vnpay://sandbox?amount=${booking?.totalAmount || totalAmount}&txnRef=NOVACINE_${booking?._id}`} alt="VNPay QR" className="w-48 h-48" />
+                                        </div>
+                                        <p className="mt-6 text-gray-900 dark:text-white font-black text-3xl">{(booking?.totalAmount || totalAmount).toLocaleString()} VNĐ</p>
+                                    </div>
+                                )}
 
                                 <div className="mt-12 flex flex-col gap-4">
                                     <button 
@@ -136,10 +165,10 @@ const BookingPage = () => {
                                             }
                                         }}
                                         disabled={loading}
-                                        className="w-full py-4 bg-[#A50064] hover:bg-[#8A0053] text-gray-900 dark:text-white font-black rounded-xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-[#A50064]/30"
+                                        className={`w-full py-4 ${paymentMethod === 'MOMO' ? 'bg-[#A50064] hover:bg-[#8A0053] shadow-[#A50064]/30' : 'bg-[#005BAA] hover:bg-[#004a8c] shadow-[#005BAA]/30'} text-gray-900 dark:text-white font-black rounded-xl transition-all flex items-center justify-center gap-2 shadow-xl`}
                                     >
                                         {loading ? <Loader2 className="animate-spin" /> : <CheckCircle2 size={20} />}
-                                        TÔI ĐÃ THANH TOÁN QUA MOMO
+                                        XÁC NHẬN ĐÃ THANH TOÁN QUA {paymentMethod}
                                     </button>
                                     <p className="text-center text-xs text-gray-500 italic">Hệ thống sẽ tự động xác nhận ngay lập tức sau khi giao dịch Momo thành công.</p>
                                 </div>
@@ -205,10 +234,36 @@ const BookingPage = () => {
                                     </div>
                                 </div>
 
-                                <div className="pt-8 border-t border-gray-200 dark:border-white/10 flex justify-between items-end">
-                                    <div className="space-y-1">
-                                        <span className="text-gray-500 font-black uppercase text-[10px] tracking-[0.2em]">Tổng cộng</span>
-                                        <div className="text-3xl font-black text-primary italic leading-none">{totalAmount.toLocaleString()} <span className="text-sm not-italic font-bold opacity-50">VNĐ</span></div>
+                                <div className="pt-8 border-t border-gray-200 dark:border-white/10 flex flex-col gap-4">
+                                    {step === 1 && (
+                                        <div className="flex items-center gap-2">
+                                            <input 
+                                                type="text" 
+                                                placeholder="MÃ GIẢM GIÁ" 
+                                                value={voucherCode}
+                                                onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                                className="flex-1 bg-gray-200 dark:bg-white/5 border border-gray-300 dark:border-white/10 px-4 py-3 rounded-xl font-black text-sm uppercase tracking-widest focus:outline-none focus:border-primary"
+                                            />
+                                            <button 
+                                                onClick={handleApplyVoucher}
+                                                disabled={applyingVoucher || !voucherCode}
+                                                className="px-6 py-3 bg-gray-800 dark:bg-white/10 hover:bg-gray-700 dark:hover:bg-white/20 text-white rounded-xl font-black text-sm uppercase tracking-widest disabled:opacity-50"
+                                            >
+                                                {applyingVoucher ? '...' : 'ÁP DỤNG'}
+                                            </button>
+                                        </div>
+                                    )}
+                                    
+                                    <div className="flex justify-between items-end mt-4">
+                                        <div className="space-y-1">
+                                            <span className="text-gray-500 font-black uppercase text-[10px] tracking-[0.2em]">Tổng cộng</span>
+                                            {discountPercent > 0 && (
+                                                <div className="text-xs text-green-500 font-bold mb-1">
+                                                    Đã giảm {discountPercent}% (-{(subTotal * discountPercent / 100).toLocaleString()}đ)
+                                                </div>
+                                            )}
+                                            <div className="text-3xl font-black text-primary italic leading-none">{totalAmount.toLocaleString()} <span className="text-sm not-italic font-bold opacity-50">VNĐ</span></div>
+                                        </div>
                                     </div>
                                 </div>
 

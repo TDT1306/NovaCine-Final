@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="p-4 bg-white/5 rounded-xl mt-4 text-gray-300 text-sm border-l-4 border-primary italic">Feature 1.4: AI Summary: "A mind-bending thriller..."</div>;

@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="w-full bg-gray-700 h-2 rounded-full mt-2"><div className="bg-blue-500 h-2 rounded-full" style={{width:'75%'}}></div><div className="text-[10px] text-center mt-1">Level 12 (Feat 3.3)</div></div>;

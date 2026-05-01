@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="p-4 bg-white/5 rounded-xl my-4 text-white text-center"><h3 className="text-blue-400 font-black">Feature 1.3: Perfect for Friday Night Chills</h3></div>;

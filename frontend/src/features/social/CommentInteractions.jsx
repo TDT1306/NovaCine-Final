@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="flex gap-4 mt-2 text-xs text-gray-400"><button className="hover:text-primary">👍 Like</button><button className="hover:text-primary">💬 Reply</button> (Feat 2.5)</div>;

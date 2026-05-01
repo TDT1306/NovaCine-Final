@@ -3,6 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { searchMovies } from '../../api/ophimClient';
+import StreakTracker from '../../features/gamification/StreakTracker';
+import XPBar from '../../features/gamification/XPBar';
+import SpinWheelModal from '../../features/gamification/SpinWheelModal';
+import AccessibilityToggle from '../../features/ux/AccessibilityToggle';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
@@ -30,6 +34,7 @@ const Navbar = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   
   const countryMenuRef = useRef(null);
   const searchRef = useRef(null);
@@ -45,6 +50,35 @@ const Navbar = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleVoiceSearch = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('Trình duyệt của bạn không hỗ trợ tìm kiếm bằng giọng nói.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'vi-VN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+    
+    recognition.onresult = (event) => {
+      const speechResult = event.results[0][0].transcript;
+      setSearchQuery(speechResult);
+    };
+
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error', event.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => setIsListening(false);
+
+    recognition.start();
+  };
 
   // Đóng dropdown quốc gia và search khi click ra ngoài
   useEffect(() => {
@@ -93,8 +127,8 @@ const Navbar = () => {
 
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
-  const navItems = [t('nav.home'), 'Phim Đang Chiếu', 'Hệ Thống Rạp', t('nav.new'), t('nav.series'), t('nav.movies'), t('nav.anime'), 'Đã Lưu', 'Lịch Sử'];
-  const navPaths = ['/', '/phim-dang-chieu', '/he-thong-rap', '/danh-muc/phim-moi-cap-nhat', '/danh-muc/phim-bo', '/danh-muc/phim-le', '/danh-muc/hoat-hinh', '/watchlist', '/history'];
+  const navItems = [t('nav.home'), 'NovaReels', 'Tin Tức', 'Phim Đang Chiếu', 'Hệ Thống Rạp', t('nav.new'), t('nav.series'), t('nav.movies'), t('nav.anime'), 'Đã Lưu', 'Lịch Sử'];
+  const navPaths = ['/', '/reels', '/news', '/phim-dang-chieu', '/he-thong-rap', '/danh-muc/phim-moi-cap-nhat', '/danh-muc/phim-bo', '/danh-muc/phim-le', '/danh-muc/hoat-hinh', '/watchlist', '/history'];
 
   return (
     <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white/90 dark:bg-[#141414]/95 backdrop-blur-md shadow-md' : 'bg-gradient-to-b from-black/80 to-transparent dark:from-black/90'}`}>
@@ -192,8 +226,16 @@ const Navbar = () => {
                 onFocus={() => { if (searchResults.length > 0) setShowSearchDropdown(true); }}
                 placeholder={t('nav.search')}
                 aria-label="Tìm kiếm phim"
-                className="bg-transparent border-none outline-none text-sm text-gray-800 dark:text-white w-24 lg:w-48 ml-2 placeholder-gray-500 dark:placeholder-gray-400 focus:w-40 lg:focus:w-64 transition-all duration-300"
+                className="bg-transparent border-none outline-none text-sm text-gray-800 dark:text-white w-24 lg:w-48 ml-2 placeholder-gray-500 dark:placeholder-gray-400 focus:w-40 lg:focus:w-56 transition-all duration-300"
               />
+              <button
+                type="button"
+                onClick={handleVoiceSearch}
+                className={`ml-1 p-1 rounded-full transition-colors ${isListening ? 'text-red-500 animate-pulse bg-red-500/10' : 'text-gray-500 hover:text-primary hover:bg-primary/10'}`}
+                title="Tìm kiếm bằng giọng nói"
+              >
+                🎤
+              </button>
             </form>
 
             {/* Smart Search Dropdown */}
@@ -262,6 +304,8 @@ const Navbar = () => {
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
 
+          {user && <StreakTracker />}
+
           {/* Auth */}
           {user ? (
             <div className="flex items-center gap-2 group relative">
@@ -271,7 +315,11 @@ const Navbar = () => {
               <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-[#1a1a1a] rounded-lg shadow-xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all border border-gray-200 dark:border-white/10">
                 <div className="px-4 py-2 border-b border-gray-200 dark:border-white/10 text-sm font-bold text-gray-800 dark:text-white truncate">
                   {t('nav.welcome')}, {user.username}
+                  <XPBar />
                 </div>
+                <Link to="/profile" className="block px-4 py-2 text-sm text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                  {t('nav.profile') || 'Hồ Sơ'}
+                </Link>
                 <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
                   {t('nav.logout')}
                 </button>
@@ -329,6 +377,8 @@ const Navbar = () => {
           </div>
         </div>
       )}
+      <SpinWheelModal />
+      <AccessibilityToggle />
     </nav>
   );
 };

@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="p-4 bg-white/5 rounded-xl text-white text-center"><h3 className="text-primary font-black">Feature 2.3: Activity Feed</h3><p>Your friends are watching...</p></div>;

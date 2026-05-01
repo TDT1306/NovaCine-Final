@@ -1,0 +1,1 @@
+const express=require('express'); const router=express.Router(); router.post('/spin', (req,res)=>res.json({msg: 'Feature 3.5'})); router.get('/achievements', (req,res)=>res.json({msg: 'Feature 3.2'})); module.exports=router;

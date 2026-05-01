@@ -268,7 +268,7 @@ const AdminDashboard = () => {
                 try {
                   const res = await apiClient.post('/admin/generate-schedule');
                   alert(res.data.message);
-                } catch(e) {
+                } catch {
                   alert('Lỗi: Hệ thống không thể tạo lịch chiếu.');
                 }
               }} className="bg-primary hover:bg-red-700 text-gray-900 dark:text-white font-black px-8 py-4 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-xl shadow-primary/20 transform hover:-translate-y-1 active:scale-95">

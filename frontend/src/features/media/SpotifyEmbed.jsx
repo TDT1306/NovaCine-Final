@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="mt-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl text-center text-green-500">🎵 Spotify Soundtrack Integration (Feat 4.9)</div>;

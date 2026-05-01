@@ -1,0 +1,1 @@
+const express=require('express'); const router=express.Router(); router.get('/collaborative', (req,res)=>res.json({msg: 'Feature 1.1'})); router.get('/mood', (req,res)=>res.json({msg: 'Feature 1.2'})); module.exports=router;

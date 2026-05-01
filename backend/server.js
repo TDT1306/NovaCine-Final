@@ -38,8 +38,11 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/comments', require('./src/routes/comments'));
 app.use('/api/history', require('./src/routes/history'));
-app.use('/api/ai', require('./src/routes/ai'));
 app.use('/api/admin', require('./src/routes/admin'));
+app.use('/api/ai-personalized', require('./src/routes/aiRoutes'));
+app.use('/api/social-system', require('./src/routes/socialRoutes'));
+app.use('/api/gamification', require('./src/routes/gamificationRoutes'));
+app.use('/api/content-media', require('./src/routes/mediaRoutes'));
 
 // New Cinema Routes
 app.use('/api/movies', require('./src/routes/movieRoutes'));

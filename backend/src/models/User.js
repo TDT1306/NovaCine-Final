@@ -25,6 +25,22 @@ const userSchema = new mongoose.Schema({
         enum: ['CLIENT', 'ADMIN'],
         default: 'CLIENT'
     },
+    name: {
+        type: String,
+        trim: true
+    },
+    avatar: {
+        type: String,
+        trim: true
+    },
+    bio: {
+        type: String,
+        trim: true
+    },
+    favoriteGenres: [{
+        type: String,
+        trim: true
+    }],
     phoneNumber: {
         type: String,
         trim: true

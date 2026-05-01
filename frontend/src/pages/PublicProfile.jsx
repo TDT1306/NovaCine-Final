@@ -1,0 +1,2 @@
+import React from 'react';
+export default function PublicProfile() { return <div className="pt-24 min-h-screen text-center text-white"><h1 className="text-4xl text-primary font-black">Public Profile</h1><p>Feature 2.2: Public User Profiles (Social)</p></div>; }

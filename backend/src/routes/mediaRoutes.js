@@ -1,0 +1,1 @@
+const express=require('express'); const router=express.Router(); router.get('/reels', (req,res)=>res.json({msg: 'Feature 4.2'})); router.get('/news', (req,res)=>res.json({msg: 'Feature 4.3'})); module.exports=router;

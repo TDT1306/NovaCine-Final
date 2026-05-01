@@ -6,6 +6,8 @@ import MovieCard from '../components/MovieCard';
 import { useNotification } from '../contexts/NotificationContext';
 import { Helmet } from 'react-helmet-async';
 import useHomeData from '../hooks/useHomeData';
+import MoodSelectorModal from '../features/ai/MoodSelectorModal';
+import TimeBasedSection from '../features/ai/TimeBasedSection';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
@@ -151,6 +153,7 @@ const Home = () => {
       {/* Content Layers */}
       <div className="relative z-20 -mt-10">
         <MovieCarousel title="✨ Gợi ý cho bạn" movies={aiMovies} loading={loading} />
+        <TimeBasedSection />
         <MovieCarousel title={t('home.latest')} movies={moviesData?.latest} loading={loading} link="/danh-muc/phim-moi-cap-nhat" />
 
         {/* Scrolling Ribbon 1 */}
@@ -208,6 +211,7 @@ const Home = () => {
         <MovieCarousel title={t('home.anime')} movies={moviesData?.hoatHinh} loading={loading} link="/danh-muc/hoat-hinh" />
         <MovieCarousel title={t('home.comedy')} movies={moviesData?.haiHuoc} loading={loading} link="/the-loai/hai-huoc" />
       </div>
+      <MoodSelectorModal />
     </div>
   );
 };

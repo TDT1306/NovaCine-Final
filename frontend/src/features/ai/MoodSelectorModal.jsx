@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="fixed bottom-4 right-4 bg-primary text-white p-3 rounded-full cursor-pointer shadow-xl z-50 animate-bounce text-2xl" title="Feature 1.2: Mood-based suggestions">😊</div>;

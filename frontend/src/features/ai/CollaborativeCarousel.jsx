@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="p-4 bg-white/5 border border-white/10 rounded-xl my-4 text-white text-center"><h3 className="text-primary font-black">Feature 1.1: AI Collaborative Filtering</h3><p className="text-sm">"Users like you also watched..."</p></div>;

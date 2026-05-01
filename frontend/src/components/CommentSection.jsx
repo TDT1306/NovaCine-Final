@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import useComments from '../hooks/useComments';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, Star, Send, UserCircle2 } from 'lucide-react';
+import CommentInteractions from '../features/social/CommentInteractions';
+import SpoilerGuard from '../features/social/SpoilerGuard';
 
 const CommentSection = ({ movieSlug }) => {
   const { comments, loading, submitting, postComment } = useComments(movieSlug);
@@ -208,7 +210,8 @@ const CommentSection = ({ movieSlug }) => {
                     </span>
                   </div>
                   
-                  <p className="text-base text-gray-300 leading-relaxed font-medium">{comment.content}</p>
+                  <SpoilerGuard text={comment.content} />
+                  <CommentInteractions />
                 </div>
               </motion.div>
             ))}

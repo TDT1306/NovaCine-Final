@@ -1,0 +1,2 @@
+import React from 'react';
+export default function ForumThread() { return <div className="pt-24 min-h-screen text-center text-white"><h1 className="text-4xl text-primary font-black">Discussion Threads</h1><p>Feature 2.7: Movie Threads (Social)</p></div>; }

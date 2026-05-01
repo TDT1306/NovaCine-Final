@@ -1,0 +1,2 @@
+import React from 'react';
+export default function PersonProfile() { return <div className="pt-24 min-h-screen text-center text-white"><h1 className="text-4xl text-primary font-black">Actor/Director Profile</h1><p>Feature 4.6: Cast Profiles (Content)</p></div>; }

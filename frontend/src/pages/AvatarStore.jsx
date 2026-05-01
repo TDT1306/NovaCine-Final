@@ -1,0 +1,2 @@
+import React from 'react';
+export default function AvatarStore() { return <div className="pt-24 min-h-screen text-center text-white"><h1 className="text-4xl text-primary font-black">Nova Store</h1><p>Feature 3.4: Unlock Avatars/Themes (Gamification)</p></div>; }

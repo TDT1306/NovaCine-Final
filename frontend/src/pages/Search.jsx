@@ -114,12 +114,6 @@ const Search = () => {
         </select>
       </div>
 
-  return (
-    <div className="bg-white dark:bg-[#141414] min-h-screen pt-24 pb-12 px-4 md:px-12 text-gray-900 dark:text-white">
-      <h1 className="text-3xl font-bold mb-8">
-        Kết quả tìm kiếm cho: <span className="text-red-500">"{query}"</span>
-      </h1>
-
       {loading ? (
         <div className="text-center mt-20">
           <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-600 mx-auto"></div>

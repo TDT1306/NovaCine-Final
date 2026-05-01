@@ -1,0 +1,2 @@
+import React from 'react';
+export default () => <div className="p-4 bg-white/5 rounded-xl border border-yellow-500/30 text-white text-center"><h3 className="text-yellow-500 font-black">Oscar Challenge (Feat 3.9)</h3><p>2/5 completed</p></div>;

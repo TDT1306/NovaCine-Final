@@ -15,6 +15,14 @@ const History = lazy(() => import('./pages/History'));
 const NowPlayingPage = lazy(() => import('./pages/NowPlayingPage'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
 const CinemasPage = lazy(() => import('./pages/CinemasPage'));
+const Profile = lazy(() => import('./pages/Profile'));
+const PublicProfile = lazy(() => import('./pages/PublicProfile'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const AvatarStore = lazy(() => import('./pages/AvatarStore'));
+const ForumThread = lazy(() => import('./pages/ForumThread'));
+const NovaReels = lazy(() => import('./pages/NovaReels'));
+const NewsSection = lazy(() => import('./pages/NewsSection'));
+const PersonProfile = lazy(() => import('./pages/PersonProfile'));
 
 const LoadingFallback = () => (
   <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] flex items-center justify-center">
@@ -43,7 +51,15 @@ function App() {
             <Route path="phim-dang-chieu" element={<NowPlayingPage />} />
             <Route path="booking/:showtimeId" element={<BookingPage />} />
             <Route path="he-thong-rap" element={<CinemasPage />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="u/:username" element={<PublicProfile />} />
+            <Route path="leaderboard" element={<Leaderboard />} />
+            <Route path="store" element={<AvatarStore />} />
+            <Route path="forum/:id" element={<ForumThread />} />
+            <Route path="news" element={<NewsSection />} />
+            <Route path="person/:id" element={<PersonProfile />} />
           </Route>
+          <Route path="/reels" element={<NovaReels />} />
         </Routes>
       </Suspense>
     </>

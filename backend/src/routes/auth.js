@@ -142,4 +142,34 @@ router.get('/me', protect, async (req, res, next) => {
     }
 });
 
+// ─── Lấy/Cập Nhật Profile ───────────────────────────────────────────────────
+router.get('/profile', protect, async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'Người dùng không tồn tại' });
+        }
+        res.json(user);
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.put('/profile', protect, async (req, res, next) => {
+    try {
+        const { name, avatar, bio, favoriteGenres } = req.body;
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            { name, avatar, bio, favoriteGenres },
+            { new: true, runValidators: true }
+        ).select('-password');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'Người dùng không tồn tại' });
+        }
+        res.json(user);
+    } catch (error) {
+        next(error);
+    }
+});
+
 module.exports = router;

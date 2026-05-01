@@ -34,6 +34,19 @@ export const ThemeProvider = ({ children }) => {
     rawSetTheme(theme);
   }, [theme]);
 
+  // Lắng nghe sự thay đổi giao diện từ hệ điều hành (Feature 5.1)
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e) => {
+      // Chỉ tự động đổi nếu người dùng chưa can thiệp set bằng tay trong localStorage
+      if (!localStorage.getItem('color-theme')) {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}

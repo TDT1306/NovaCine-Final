@@ -1,0 +1,1 @@
+const express=require('express'); const router=express.Router(); router.get('/feed', (req,res)=>res.json({msg: 'Feature 2.3'})); router.post('/follow/:id', (req,res)=>res.json({msg: 'Feature 2.1'})); module.exports=router;

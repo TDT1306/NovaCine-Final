@@ -13,7 +13,7 @@ const crypto = require('crypto');
 // @access  Private
 exports.createBooking = async (req, res, next) => {
     try {
-        const { showtimeId, seatIds } = req.body;
+        const { showtimeId, seatIds, voucherCode } = req.body;
         const userId = req.user.id; // Lấy từ auth middleware
 
         // 1. Kiểm tra suất chiếu có tồn tại không
@@ -27,8 +27,18 @@ exports.createBooking = async (req, res, next) => {
         const selectedSeats = await Seat.find({ _id: { $in: seatIds } });
         
         selectedSeats.forEach(seat => {
-            totalAmount += showtime.basePrice * seat.priceFactor;
+            totalAmount += showtime.basePrice * (seat.priceFactor || 1);
         });
+
+        // Áp dụng Voucher nếu có
+        if (voucherCode) {
+            const voucher = await Voucher.findOne({ code: voucherCode.toUpperCase() });
+            if (voucher && voucher.isValid()) {
+                totalAmount = totalAmount - (totalAmount * voucher.discountPercent / 100);
+                voucher.usedCount += 1;
+                await voucher.save();
+            }
+        }
 
         // 3. Tạo Đơn hàng trạng thái PENDING
         const booking = await Booking.create({

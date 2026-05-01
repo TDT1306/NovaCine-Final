@@ -7,7 +7,13 @@ import CommentSection from '../components/CommentSection';
 import apiClient from '../api/apiClient';
 import MovieCard from '../components/MovieCard';
 import VideoPlayer from '../components/VideoPlayer';
+import VideoPlayer from '../components/VideoPlayer';
 import { Helmet } from 'react-helmet-async';
+import AISummaryCard from '../features/ai/AISummaryCard';
+import MatchScoreIndicator from '../features/ai/MatchScoreIndicator';
+import SpotifyEmbed from '../features/media/SpotifyEmbed';
+import SubtitleBadges from '../features/media/SubtitleBadges';
+import VideoUploader from '../features/media/VideoUploader';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
@@ -147,6 +153,7 @@ const MovieDetails = () => {
           <div className="w-full md:w-80 flex-shrink-0">
             <div className="relative poster-aspect rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(232,0,30,0.2)] border border-gray-200 dark:border-white/10 group">
               <img src={movie.thumb_url} alt={movie.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+              <MatchScoreIndicator />
               {!isPlaying && (
                 <button onClick={() => { setIsPlaying(true); setCurrentEpisode(episodesList[0]); }}
                   className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-all">
@@ -182,11 +189,13 @@ const MovieDetails = () => {
               <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">
                 {movie.time} • {movie.episode_current}
               </div>
+              <SubtitleBadges />
             </div>
 
             <div className="prose prose-invert max-w-none mb-10">
               <div className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg" 
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(movie.content) }} />
+              <AISummaryCard />
             </div>
 
             {/* Social Sharing & Actions */}
@@ -254,7 +263,9 @@ const MovieDetails = () => {
 
       {/* Comment Section */}
       <div className="px-4 md:px-16 max-w-7xl mx-auto mt-20">
+        <VideoUploader />
         <CommentSection movieSlug={slug} />
+        <SpotifyEmbed />
       </div>
 
       {/* VIDEO MODAL */}
