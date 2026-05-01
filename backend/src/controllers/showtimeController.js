@@ -1,6 +1,7 @@
 const Showtime = require('../models/Showtime');
 const Room = require('../models/Room');
 const Ticket = require('../models/Ticket');
+const mongoose = require('mongoose');
 
 // @desc    Lấy suất chiếu theo phim
 // @route   GET /api/showtimes/movie/:movieId
@@ -20,7 +21,7 @@ exports.getShowtimesByMovie = async (req, res, next) => {
 // @route   GET /api/showtimes/cinema/:cinemaId
 exports.getShowtimesByCinema = async (req, res, next) => {
     try {
-        const rooms = await Room.find({ cinemaId: req.params.cinemaId }).select('_id');
+        const rooms = await Room.find({ cinemaId: mongoose.Types.ObjectId(req.params.cinemaId) }).select('_id');
         const roomIds = rooms.map(r => r._id);
 
         const showtimes = await Showtime.find({ roomId: { $in: roomIds } })
