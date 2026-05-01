@@ -191,9 +191,34 @@ const CinemasPage = () => {
                             </div>
 
                             {loadingShowtimes ? (
-                                <div className="flex flex-col items-center justify-center py-32 space-y-6">
-                                    <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-                                    <p className="text-primary font-black uppercase tracking-[0.3em] animate-pulse">Đang tải lịch chiếu siêu phẩm...</p>
+                                <div className="grid grid-cols-1 gap-10">
+                                    {[...Array(2)].map((_, idx) => (
+                                        <div key={idx} className="bg-white/[0.02] border border-white/5 rounded-[3rem] p-8 flex flex-col lg:flex-row gap-10">
+                                            {/* Poster Skeleton */}
+                                            <div className="w-full lg:w-64 h-[380px] rounded-[2rem] skeleton"></div>
+                                            
+                                            {/* Info Skeleton */}
+                                            <div className="flex-grow flex flex-col space-y-6 pt-4">
+                                                <div className="flex gap-3">
+                                                    <div className="w-20 h-6 rounded-full skeleton"></div>
+                                                    <div className="w-20 h-6 rounded-full skeleton"></div>
+                                                    <div className="w-24 h-6 rounded-full skeleton"></div>
+                                                </div>
+                                                <div className="w-3/4 h-12 rounded-xl skeleton mt-2"></div>
+                                                <div className="w-full h-4 rounded-lg skeleton mt-4"></div>
+                                                <div className="w-5/6 h-4 rounded-lg skeleton"></div>
+                                                
+                                                <div className="mt-8 space-y-4">
+                                                    <div className="w-40 h-6 rounded-lg skeleton mb-4"></div>
+                                                    <div className="flex gap-4">
+                                                        <div className="w-24 h-24 rounded-2xl skeleton"></div>
+                                                        <div className="w-24 h-24 rounded-2xl skeleton"></div>
+                                                        <div className="w-24 h-24 rounded-2xl skeleton"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             ) : cinemaShowtimes.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-10">
