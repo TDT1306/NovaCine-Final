@@ -7,6 +7,8 @@ import StreakTracker from '../../features/gamification/StreakTracker';
 import XPBar from '../../features/gamification/XPBar';
 import SpinWheelModal from '../../features/gamification/SpinWheelModal';
 import AccessibilityToggle from '../../features/ux/AccessibilityToggle';
+import { Share2, QrCode, Copy, Check } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
@@ -35,6 +37,8 @@ const Navbar = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   
   const countryMenuRef = useRef(null);
   const searchRef = useRef(null);
@@ -202,8 +206,18 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Right: Search, Theme Toggle, Auth */}
+        {/* Right: Search, Theme Toggle, Auth, Share */}
         <div className="flex items-center gap-3 md:gap-4">
+          
+          {/* Share Button (Public Access) */}
+          <button 
+            onClick={() => setIsShareModalOpen(true)}
+            className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-400 hover:text-primary hover:bg-primary/10 transition-all group relative"
+            title="Chia sẻ website"
+          >
+            <Share2 size={18} />
+            <span className="absolute -bottom-10 left-1/2 -translate-x-1/2 px-2 py-1 bg-black text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-[101]">Chia sẻ NovaCine</span>
+          </button>
           <div className="relative hidden sm:block" ref={searchRef}>
             <form
               onSubmit={(e) => {
@@ -379,6 +393,68 @@ const Navbar = () => {
       )}
       <SpinWheelModal />
       <AccessibilityToggle />
+      {/* Share Modal */}
+      <AnimatePresence>
+        {isShareModalOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setIsShareModalOpen(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative bg-white dark:bg-[#141414] border border-gray-200 dark:border-white/10 rounded-[2.5rem] p-8 max-w-sm w-full text-center shadow-2xl overflow-hidden"
+            >
+              <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
+              
+              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <QrCode size={32} className="text-primary" />
+              </div>
+              
+              <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tighter mb-2" style={{fontFamily: 'Rajdhani'}}>Chia sẻ NovaCine</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-8">Bạn bè chỉ cần quét mã QR hoặc truy cập link để xem phim ngay không cần đăng nhập!</p>
+
+              <div className="bg-white p-4 rounded-3xl inline-block mb-8 shadow-inner border border-gray-100">
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(window.location.origin)}`} 
+                  alt="QR Code"
+                  className="w-48 h-48"
+                />
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl p-4">
+                  <input 
+                    readOnly 
+                    value={window.location.origin} 
+                    className="bg-transparent border-none outline-none text-[10px] font-bold text-gray-600 dark:text-gray-300 flex-1 truncate"
+                  />
+                  <button 
+                    onClick={() => {
+                      navigator.clipboard.writeText(window.location.origin);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                    className="p-2 hover:bg-primary/10 rounded-xl transition-colors text-primary"
+                  >
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                  </button>
+                </div>
+                
+                <button 
+                  onClick={() => setIsShareModalOpen(false)}
+                  className="w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-gray-500 hover:text-primary transition-colors"
+                >
+                  Đóng lại
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };

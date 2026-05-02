@@ -24,6 +24,7 @@ ChartJS.register(
   Legend,
   Filler
 );
+import VisitorStats from './VisitorStats';
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [comments, setComments] = useState([]);
@@ -117,6 +118,12 @@ const AdminDashboard = () => {
                className={`whitespace-nowrap px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'showtimes' ? 'bg-primary text-gray-900 dark:text-white shadow-lg' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}
              >
                Suất Chiếu
+             </button>
+             <button 
+               onClick={() => setActiveTab('visitors')}
+               className={`whitespace-nowrap px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'visitors' ? 'bg-primary text-gray-900 dark:text-white shadow-lg' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}
+             >
+               📡 Lượt truy cập (IP)
              </button>
           </div>
         </div>
@@ -286,6 +293,8 @@ const AdminDashboard = () => {
               </p>
             </div>
           </div>
+        ) : activeTab === 'visitors' ? (
+          <VisitorStats />
         ) : (
           <div className="glass-panel rounded-[2rem] p-6 md:p-10 border border-gray-100 dark:border-white/5">
              <div className="overflow-x-auto">

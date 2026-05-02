@@ -1,0 +1,11 @@
+run = "sh start_replit.sh"
+
+[nix]
+channel = "stable-23_11"
+
+[interpreter]
+py3 = "python3"
+
+[deployment]
+run = "sh start_replit.sh"
+deploymentTarget = "v2"

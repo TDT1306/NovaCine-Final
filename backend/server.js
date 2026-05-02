@@ -29,7 +29,22 @@ if (process.env.NODE_ENV !== 'test') {
 initSocket(server);
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
-app.use(cors());
+const rateLimit = require('express-rate-limit');
+
+// Giới hạn 100 yêu cầu mỗi 15 phút từ 1 địa chỉ IP để chống spam
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { success: false, message: 'Anh truy cập quá nhanh, vui lòng đợi một chút nhé!' }
+});
+
+app.use(limiter);
+app.use(cors({
+  origin: '*', // Chấp nhận mọi nguồn (Web Replit + App Mobile)
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 // Ghi lại IP tất cả người truy cập (public + private)

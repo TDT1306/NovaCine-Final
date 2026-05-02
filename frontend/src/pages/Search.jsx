@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { searchMovies, getMoviesByGenre, getMoviesByCategory } from '../api/ophimClient';
+import MovieCard from '../components/MovieCard';
 
 const IMAGE_URL = 'https://img.ophim.live/uploads/movies/';
 
@@ -115,28 +116,15 @@ const Search = () => {
       </div>
 
       {loading ? (
-        <div className="text-center mt-20">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-600 mx-auto"></div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8">
+          {[...Array(12)].map((_, i) => (
+            <MovieCard key={i} loading={true} />
+          ))}
         </div>
       ) : movies.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8">
           {movies.map((movie) => (
-            <Link 
-              to={`/movie/${movie.slug}`} 
-              key={movie._id}
-              className="relative group transition-transform duration-300 hover:scale-105 z-10"
-            >
-              <img 
-                src={`${IMAGE_URL}${movie.thumb_url}`} 
-                alt={movie.name} 
-                className="rounded-md w-full h-auto shadow-lg aspect-[2/3] object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-80 transition-all duration-300 rounded-md flex flex-col justify-end p-3 opacity-0 group-hover:opacity-100">
-                <h3 className="text-gray-900 dark:text-white text-sm font-bold line-clamp-2">{movie.name}</h3>
-                <p className="text-gray-300 text-xs mt-1">{movie.year}</p>
-              </div>
-            </Link>
+            <MovieCard key={movie._id} movie={movie} />
           ))}
         </div>
       ) : (

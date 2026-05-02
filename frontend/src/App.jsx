@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import MainLayout from './components/layout/MainLayout';
 import Home from './pages/Home';
 import CustomCursor from './components/CustomCursor';
+import ConnectionBanner from './components/layout/ConnectionBanner';
 
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const MovieDetails = lazy(() => import('./pages/MovieDetails'));
@@ -34,6 +35,7 @@ function App() {
   return (
     <>
       <CustomCursor />
+      <ConnectionBanner />
       <Suspense fallback={<LoadingFallback />}>
         <Routes>
           <Route path="/auth" element={<Auth />} />
