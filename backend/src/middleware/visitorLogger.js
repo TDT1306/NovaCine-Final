@@ -1,61 +1,68 @@
-/**
- * IP Visitor Logger Middleware
- * Ghi lại tất cả địa chỉ IP truy cập vào hệ thống
- * Không yêu cầu đăng nhập — hoạt động cho mọi visitor
- */
-
 const AccessLog = require('../models/AccessLog');
+const axios = require('axios');
 
-// In-memory cache để tránh ghi DB quá nhiều (debounce 1 phút/IP)
+// In-memory cache cho log (debounce)
 const ipCache = new Map();
-const DEBOUNCE_MS = 60 * 1000; // 1 phút
+const DEBOUNCE_MS = 60 * 1000;
+
+// In-memory cache cho Geolocation (cache 24h)
+const geoCache = new Map();
 
 const visitorLogger = async (req, res, next) => {
   try {
-    // Lấy IP thật (qua proxy/CDN của Vercel/Render)
     const ip =
       req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
       req.headers['x-real-ip'] ||
       req.connection?.remoteAddress ||
-      req.socket?.remoteAddress ||
       'unknown';
 
-    // Bỏ qua các route API nội bộ và health check
-    const skipPaths = ['/health', '/favicon.ico', '/api/health'];
-    if (skipPaths.includes(req.path)) return next();
+    // Bỏ qua các route không cần thiết
+    if (req.path.startsWith('/admin') || req.path.includes('favicon')) return next();
 
-    // Debounce: không ghi lại nếu cùng IP trong vòng 1 phút
+    // Debounce log
     const cacheKey = `${ip}:${req.path}`;
     const lastLog = ipCache.get(cacheKey);
-    if (lastLog && Date.now() - lastLog < DEBOUNCE_MS) {
-      return next();
-    }
+    if (lastLog && Date.now() - lastLog < DEBOUNCE_MS) return next();
     ipCache.set(cacheKey, Date.now());
 
-    // Lấy thông tin user agent
     const userAgent = req.headers['user-agent'] || 'unknown';
-    const referer = req.headers['referer'] || '';
-    const method = req.method;
-    const path = req.originalUrl || req.path;
-
-    // Detect thiết bị cơ bản
     const isMobile = /mobile|android|iphone|ipad|phone/i.test(userAgent);
-    const isBot = /bot|crawler|spider|scrapy|wget|curl/i.test(userAgent);
+    const isBot = /bot|crawler|spider/i.test(userAgent);
+    
+    // Lấy Geolocation (Async)
+    let geoData = geoCache.get(ip) || { country: 'Unknown', city: 'Unknown', countryCode: '??' };
+    
+    if (ip !== 'unknown' && ip !== '::1' && ip !== '127.0.0.1' && !geoCache.has(ip)) {
+        try {
+            const response = await axios.get(`http://ip-api.com/json/${ip}?fields=status,country,city,countryCode,lat,lon`);
+            if (response.data && response.data.status === 'success') {
+                geoData = {
+                    country: response.data.country,
+                    city: response.data.city,
+                    countryCode: response.data.countryCode,
+                    lat: response.data.lat,
+                    lon: response.data.lon
+                };
+                geoCache.set(ip, geoData);
+            }
+        } catch (e) {
+            // Thất bại thì dùng default
+        }
+    }
 
-    // Ghi vào database (async, không block response)
     AccessLog.create({
       ip,
       userAgent,
-      method,
-      path,
-      referer,
+      method: req.method,
+      path: req.originalUrl || req.path,
+      referer: req.headers['referer'] || '',
       isMobile,
       isBot,
+      ...geoData,
       timestamp: new Date(),
-    }).catch(err => console.error('IP Log error (non-critical):', err.message));
+    }).catch(() => {});
 
   } catch (err) {
-    // Không được để lỗi log làm crash app
     console.error('visitorLogger error:', err.message);
   }
 

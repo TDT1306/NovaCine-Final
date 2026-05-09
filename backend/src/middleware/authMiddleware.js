@@ -2,9 +2,9 @@ const jwt = require('jsonwebtoken');
 
 /**
  * Middleware xác thực JWT token.
- * Gắn vào routes cần đăng nhập: router.get('/protected', authMiddleware, handler)
+ * Gắn vào routes cần đăng nhập: router.get('/protected', protect, handler)
  */
-const authMiddleware = (req, res, next) => {
+const protect = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({ success: false, message: 'Chưa đăng nhập. Vui lòng cung cấp token.' });
@@ -22,7 +22,7 @@ const authMiddleware = (req, res, next) => {
 
 /**
  * Middleware kiểm tra quyền admin.
- * Dùng sau authMiddleware: router.delete('/admin/movie', authMiddleware, adminMiddleware, handler)
+ * Dùng sau protect: router.delete('/admin/movie', protect, adminMiddleware, handler)
  */
 const adminMiddleware = (req, res, next) => {
     if (req.user?.role !== 'admin') {
@@ -31,4 +31,4 @@ const adminMiddleware = (req, res, next) => {
     next();
 };
 
-module.exports = { authMiddleware, adminMiddleware };
+module.exports = { protect, adminMiddleware };

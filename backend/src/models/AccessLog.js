@@ -1,10 +1,18 @@
 const mongoose = require('mongoose');
 
 const AccessLogSchema = new mongoose.Schema({
-    ipAddress: { type: String, required: true },
+    ip: { type: String, required: true },
     userAgent: { type: String },
     method: { type: String },
-    url: { type: String },
+    path: { type: String },
+    referer: { type: String },
+    isMobile: { type: Boolean, default: false },
+    isBot: { type: Boolean, default: false },
+    country: { type: String, default: 'Unknown' },
+    city: { type: String, default: 'Unknown' },
+    countryCode: { type: String, default: '??' },
+    lat: { type: Number },
+    lon: { type: Number },
     timestamp: { type: Date, default: Date.now },
 });
 

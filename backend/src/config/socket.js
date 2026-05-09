@@ -13,25 +13,45 @@ const initSocket = (server) => {
     io.on('connection', (socket) => {
         console.log(`🔌 New client connected: ${socket.id}`);
 
-        // Lắng nghe sự kiện người dùng vào xem một suất chiếu
+        // --- Seat Booking Events ---
         socket.on('join_showtime', (showtimeId) => {
             socket.join(showtimeId);
-            console.log(`👤 User joined showtime room: ${showtimeId}`);
         });
 
-        // Xử lý khóa ghế tạm thời (Seat Locking)
         socket.on('lock_seat', (data) => {
             const { showtimeId, seatId, userId } = data;
-            // Broadcast trạng thái ghế bị khóa cho tất cả mọi người trong phòng
             socket.to(showtimeId).emit('seat_locked', { seatId, userId });
-            console.log(`💺 Seat ${seatId} locked in showtime ${showtimeId}`);
         });
 
-        // Xử lý mở khóa ghế (nếu người dùng bỏ chọn)
         socket.on('unlock_seat', (data) => {
             const { showtimeId, seatId } = data;
             socket.to(showtimeId).emit('seat_unlocked', { seatId });
-            console.log(`🔓 Seat ${seatId} unlocked in showtime ${showtimeId}`);
+        });
+
+        // --- Cinema Live Chat & Watch Together ---
+        socket.on('join_movie', ({ movieSlug, username }) => {
+            socket.join(`movie_${movieSlug}`);
+            // Thông báo có người mới vào xem
+            io.to(`movie_${movieSlug}`).emit('user_count', io.sockets.adapter.rooms.get(`movie_${movieSlug}`)?.size || 0);
+            console.log(`🎬 ${username} is watching ${movieSlug}`);
+        });
+
+        socket.on('send_chat', (data) => {
+            const { movieSlug, message, username, avatar } = data;
+            const chatMsg = {
+                id: Date.now(),
+                username: username || 'Khán giả ẩn danh',
+                message,
+                avatar,
+                time: new Date()
+            };
+            // Gửi cho tất cả mọi người đang xem cùng phim đó
+            io.to(`movie_${movieSlug}`).emit('new_chat', chatMsg);
+        });
+
+        socket.on('leave_movie', (movieSlug) => {
+            socket.leave(`movie_${movieSlug}`);
+            io.to(`movie_${movieSlug}`).emit('user_count', io.sockets.adapter.rooms.get(`movie_${movieSlug}`)?.size || 0);
         });
 
         socket.on('disconnect', () => {

@@ -130,9 +130,20 @@ const VisitorStats = () => {
                     </div>
                   </td>
                   <td className="px-8 py-4">
-                    <code className="text-xs font-black text-primary bg-primary/5 px-2 py-1 rounded">
-                      {visit.ip}
-                    </code>
+                    <div className="flex flex-col gap-1">
+                        <code className="text-[10px] font-black text-primary bg-primary/5 px-2 py-0.5 rounded w-fit">
+                        {visit.ip}
+                        </code>
+                        <div className="flex items-center gap-2">
+                            <img 
+                                src={`https://flagcdn.com/24x18/${visit.countryCode?.toLowerCase() || 'un'}.png`} 
+                                alt={visit.countryCode}
+                                className="w-4 h-3 object-cover rounded-sm shadow-sm"
+                                onError={(e) => e.target.src = 'https://flagcdn.com/24x18/un.png'}
+                            />
+                            <span className="text-[10px] font-bold text-gray-500 uppercase">{visit.city}, {visit.country}</span>
+                        </div>
+                    </div>
                   </td>
                   <td className="px-8 py-4">
                     <div className="flex items-center gap-2">

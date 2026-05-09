@@ -4,10 +4,12 @@ Dưới đây là bản tổng hợp thông tin dự án hiện tại sau khi đ
 
 ## 1. Dọn Dẹp Các File/Thư Mục Thừa
 Để tối ưu dung lượng và tránh nhầm lẫn, các thư mục và file sau đã được xóa khỏi hệ thống:
-- 🗑️ **`CINEME-main`**: Thư mục trùng lặp/dự án cũ.
-- 🗑️ **`novacine-video-studio`**: Thư mục trống, không chứa dữ liệu.
-- 🗑️ **`stich`**: Chứa tài liệu không liên quan đến Web Xem Phim.
-- 🗑️ **Các file mặc định Vite không sử dụng**: `App.css`, `react.svg`, `vite.svg` (đã loại bỏ từ trước).
+- 🗑️ **`backend/` (middleware, models, routes)**: Các thư mục trống thừa (đã chuyển vào `backend/src`).
+- 🗑️ **`start_servers.bat`**: File trùng lặp (dùng `start_novacine.bat` thay thế).
+- 🗑️ **`fix_anomalies.js`, `fix_texts.js`, `fix_theme.js`**: Các script sửa lỗi tạm thời đã xong nhiệm vụ.
+- 🗑️ **`frontend/dist`, `frontend/dev-dist`**: Các file build tạm thời của Vite.
+- 🗑️ **`.replit`, `start_replit.sh`**: Các cấu hình thừa từ môi trường Replit cũ.
+- 🗑️ **`CINEME-main`, `novacine-video-studio`, `stich`**: Các thư mục rác/dự án cũ (đã dọn dẹp trước đó).
 
 ## 2. Cấu Trúc Dự Án Hiện Tại
 Dự án được chia thành 2 phần chính hoạt động độc lập (Frontend và Backend) theo mô hình **MERN Stack**:

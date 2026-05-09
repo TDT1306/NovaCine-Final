@@ -1,4 +1,4 @@
-const Movie = require('../../models/Movie');
+const Movie = require('../models/Movie');
 
 // @desc    Lấy tất cả phim
 // @route   GET /api/movies

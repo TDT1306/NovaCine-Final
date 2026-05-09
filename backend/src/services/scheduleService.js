@@ -1,4 +1,4 @@
-const Movie = require('../../models/Movie');
+const Movie = require('../models/Movie');
 const Room = require('../models/Room');
 const Showtime = require('../models/Showtime');
 

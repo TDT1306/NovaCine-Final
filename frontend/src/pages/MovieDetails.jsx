@@ -7,6 +7,7 @@ import CommentSection from '../components/CommentSection';
 import apiClient from '../api/apiClient';
 import MovieCard from '../components/MovieCard';
 import VideoPlayer from '../components/VideoPlayer';
+import CinemaChat from '../components/CinemaChat';
 import { Helmet } from 'react-helmet-async';
 import AISummaryCard from '../features/ai/AISummaryCard';
 import MatchScoreIndicator from '../features/ai/MatchScoreIndicator';
@@ -28,6 +29,11 @@ const MovieDetails = () => {
   const [savedNotif, setSavedNotif] = useState(null);
 
   const { toggleWatchlist, isInWatchlist } = useWatchlist();
+
+  const userStr = localStorage.getItem('user');
+  const user = userStr ? JSON.parse(userStr) : null;
+  const username = user?.username || 'Khách';
+  const avatar = user?.avatar || '';
 
   useEffect(() => {
     const fetchMovie = async () => {
@@ -267,33 +273,44 @@ const MovieDetails = () => {
         <SpotifyEmbed />
       </div>
 
+      {/* Cinema Live Chat */}
+      <CinemaChat 
+        movieSlug={slug} 
+        username={username} 
+        avatar={avatar} 
+      />
+
       {/* VIDEO MODAL */}
       {isPlaying && currentEpisode?.link_embed && (
-        <div className="fixed inset-0 z-[100] bg-black flex flex-col animate-fade-in">
-          <div className="absolute top-0 w-full z-20 flex justify-between items-center px-4 md:px-10 py-6 bg-gradient-to-b from-black/90 to-transparent">
-            <div className="flex flex-col">
-              <h3 className="text-lg md:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tighter" style={{fontFamily: 'Rajdhani'}}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'black', display: 'flex', flexDirection: 'column', width: '100vw', height: '100dvh', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', background: 'linear-gradient(to bottom, rgba(0,0,0,0.85), transparent)', pointerEvents: 'none' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', pointerEvents: 'auto' }}>
+              <h3 style={{ fontFamily: 'Rajdhani', color: 'white', fontWeight: 900, fontSize: 'clamp(14px, 2vw, 22px)', textTransform: 'uppercase', letterSpacing: '-0.03em', margin: 0 }}>
                 {movie.name}
               </h3>
-              <span className="text-[10px] md:text-xs font-bold text-primary uppercase tracking-widest">{currentEpisode.name}</span>
+              <span style={{ fontSize: '10px', fontWeight: 700, color: '#e8001e', textTransform: 'uppercase', letterSpacing: '0.12em' }}>{currentEpisode.name}</span>
             </div>
-            <button onClick={() => setIsPlaying(false)} className="w-12 h-12 flex items-center justify-center rounded-full bg-gray-200 dark:bg-white/10 hover:bg-primary transition-all group">
-              <span className="text-2xl group-hover:rotate-90 transition-transform">✕</span>
+            <button onClick={() => setIsPlaying(false)} style={{ pointerEvents: 'auto', width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background='#e8001e'} onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.12)'}>
+              ✕
             </button>
           </div>
-          <div className="flex-1 w-full bg-black relative">
+          <div style={{ flex: 1, minHeight: 0, width: '100%', position: 'relative', background: 'black' }}>
             {currentEpisode.link_m3u8 ? (
-              <VideoPlayer 
-                url={currentEpisode.link_m3u8} 
-                poster={movie.thumb_url} 
+              <VideoPlayer
+                url={currentEpisode.link_m3u8}
+                poster={movie.thumb_url}
                 onProgress={(time) => {
-                  // Lưu vị trí xem vào localStorage để xem tiếp lần sau
                   localStorage.setItem(`watch_pos_${slug}`, time);
                 }}
                 initialTime={parseFloat(localStorage.getItem(`watch_pos_${slug}`)) || 0}
               />
             ) : (
-              <iframe src={currentEpisode.link_embed} className="w-full h-full" allowFullScreen title="Movie Player" />
+              <iframe
+                src={currentEpisode.link_embed}
+                style={{ width: '100%', height: '100%', border: 'none', display: 'block', background: 'black' }}
+                allowFullScreen
+                title="Movie Player"
+              />
             )}
           </div>
         </div>

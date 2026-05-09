@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const History = require('../models/History');
-const { authMiddleware: auth } = require('../middleware/authMiddleware');
+const { protect: auth } = require('../middleware/authMiddleware');
 
 // @route   GET api/history
 // @desc    Get user's view history

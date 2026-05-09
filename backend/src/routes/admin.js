@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Comment = require('../models/Comment');
-const User = require('../../models/User');
+const User = require('../models/User');
 const History = require('../models/History');
 const { autoGenerateSchedule } = require('../controllers/adminController');
 

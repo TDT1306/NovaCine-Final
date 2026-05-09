@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Comment = require('../models/Comment');
-const { authMiddleware: auth } = require('../middleware/authMiddleware');
+const { protect: auth } = require('../middleware/authMiddleware');
 const { check, validationResult } = require('express-validator');
 
 // @route   GET api/comments/:movieSlug

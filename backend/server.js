@@ -2,6 +2,8 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const morgan = require('morgan');
+const helmet = require('helmet');
+const xss = require('xss-clean');
 require('dotenv').config();
 
 const connectDB = require('./src/config/db');
@@ -46,12 +48,19 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Set security HTTP headers
+app.use(helmet());
+
+// Prevent XSS attacks
+app.use(xss());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 // Ghi lại IP tất cả người truy cập (public + private)
 app.use(visitorLogger);
 
 // Health check — Render.com dùng để kiểm tra server còn sống
 app.get('/health', (req, res) => res.json({ status: 'ok', uptime: Math.floor(process.uptime()) + 's', timestamp: new Date().toISOString() }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
@@ -72,7 +81,7 @@ app.use('/api/bookings', require('./src/routes/bookingRoutes'));
 app.use('/api/cinemas', require('./src/routes/cinemaRoutes'));
 
 // Stats: Admin xem danh sách IP người truy cập
-const AccessLog = require('./models/AccessLog');
+const AccessLog = require('./src/models/AccessLog');
 app.get('/api/admin/visitors', async (req, res) => {
   try {
     const total = await AccessLog.countDocuments();
